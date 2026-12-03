@@ -141,7 +141,12 @@
   },
 
   "role": {
-    "available-position": "Zu besetzen"
+    "available-position": "Zu besetzen",
+    "view_label": "Ansicht",
+    "view_cards": "Karten",
+    "view_list": "Liste",
+    "jump_label": "Abschnitte",
+    "season_label": "Spielzeit"
   },
 
   "user": {
@@ -226,7 +231,7 @@
     },
     "galleries": {
       "title": "Galerie",
-      "more": "Mehr Bildergalerien"
+      "more": "Weitere Bildergalerien"
     },
     "share": "Weitersagen!",
     "links": "Links",

@@ -20,12 +20,14 @@ import { CssBaseline, Typography } from "@mui/material";
 import { ScrollRestoration } from "react-router";
 import { useInitializeApp } from "@api/hooks/useInitialization";
 import { selectIsMaintenanceModeActive } from "./store/configuration/configuration.selectors";
+import { useTrackNavigation } from "@pages/page/templateContents/projectRole/functions/roleNavigation";
 import { AppContextPage } from "./context/appContext/AppContextPage";
 
 export const App = () => {
   const isInitialized = useGlobalStore(selectIsInitialized);
   useHandleRegistrationConfirm();
   useReloadOnNewVersion();
+  useTrackNavigation();
 
   const isMaintenanceModeActive = useGlobalStore(selectIsMaintenanceModeActive);
 

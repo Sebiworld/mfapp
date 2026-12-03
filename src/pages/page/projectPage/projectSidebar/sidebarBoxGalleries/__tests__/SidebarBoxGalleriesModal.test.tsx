@@ -48,7 +48,9 @@ describe("SidebarBoxGalleriesModal", () => {
     // Some time for an unwanted close of the modal or the lightbox.
     await new Promise((resolve) => setTimeout(resolve, 300));
     expect(document.querySelector(".lg-container.lg-show")).not.toBeNull();
-    expect(screen.getByTestId("sidebar-box-galleries-modal")).toBeInTheDocument();
+    expect(
+      screen.getByTestId("sidebar-box-galleries-modal")
+    ).toBeInTheDocument();
     // The lightbox takes the focus, and the modal does not pull it back.
     await waitFor(() =>
       expect(
@@ -72,6 +74,20 @@ describe("SidebarBoxGalleriesModal", () => {
     );
     expect(document.querySelector(".lg-container.lg-show")).toBeNull();
     await waitFor(() => expect(document.activeElement).toBe(modalButton));
+  });
+
+  it("shows the previous and next buttons in the dialog header", async () => {
+    render(<SidebarBoxGalleriesModal data={DATA} />);
+
+    fireEvent.click(
+      screen.getByRole("button", { name: i18n.t("project.galleries.title") })
+    );
+    const prev = await screen.findByRole("button", { name: "Zurück" });
+    const next = screen.getByRole("button", { name: "Weiter" });
+    const header = document.querySelector(".modal-header");
+
+    expect(header).toContainElement(prev);
+    expect(header).toContainElement(next);
   });
 
   it("closes the modal when a slide links to the gallery page", async () => {

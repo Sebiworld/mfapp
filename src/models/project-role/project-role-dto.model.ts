@@ -1,6 +1,12 @@
 import { ImageDto } from "@models/image-dto.model";
 import { TemplateDto } from "@models/template-dto.model";
 
+/**
+ * Exception to the automatic layout of a role page, already inherited from ancestors by the API.
+ * A missing or unknown value means automatic.
+ */
+export type RoleDisplay = "group_image" | "portraits" | "by_cast" | "hidden";
+
 export interface ProjectRoleDto {
   id: number;
   name: string;
@@ -13,12 +19,7 @@ export interface ProjectRoleDto {
   description?: string;
   amount?: number;
   participants?: ProjectRoleParticipantDto[];
-  view_type?:
-    | "as_block"
-    | "as_block_with_roles"
-    | "subroles_teaser"
-    | "by_cast"
-    | "as_cast_block";
+  display?: RoleDisplay;
   child_ids?: number[];
   hash?: string;
 }
@@ -37,12 +38,7 @@ export interface ProjectRolesContainerDto {
   template: TemplateDto;
   title: string;
   headline?: string;
-  view_type?:
-    | "as_block"
-    | "as_block_with_roles"
-    | "subroles_teaser"
-    | "by_cast"
-    | "as_cast_block";
+  display?: RoleDisplay;
   child_ids?: number[];
   hash?: string;
 }

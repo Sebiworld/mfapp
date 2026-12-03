@@ -25,20 +25,24 @@ export interface ProjectPageProps {
   page?: Pick<PageDto, "project_id" | "alerts"> & {
     template?: { name?: string };
   };
+  /** Project to show the frame of while the page itself is not there yet; ignored once the page names its project. */
+  awaitingProjectId?: number;
   children?: React.ReactNode;
 }
 
-export const ProjectPage: React.FC<ProjectPageProps> = ({ page, children }) => {
+export const ProjectPage: React.FC<ProjectPageProps> = ({
+  page,
+  awaitingProjectId,
+  children,
+}) => {
   const { t } = useTranslation();
   const { loadProjectDetails } = useProjectsApi();
 
-  const projectPage = useGlobalStore(
-    selectProjectPageDetails(page?.project_id)
-  );
+  const projectId = page?.project_id ?? awaitingProjectId;
 
-  const cssVars = useGlobalStore(
-    useShallow(selectProjectCssVars(page?.project_id))
-  );
+  const projectPage = useGlobalStore(selectProjectPageDetails(projectId));
+
+  const cssVars = useGlobalStore(useShallow(selectProjectCssVars(projectId)));
 
   useEffect(() => {
     if (cssVars) {

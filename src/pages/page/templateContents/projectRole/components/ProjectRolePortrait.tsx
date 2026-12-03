@@ -5,35 +5,13 @@ import {
 } from "@models/project-role/project-portrait-dto.model";
 import { ProjectRoleDto } from "@models/project-role/project-role-dto.model";
 import { Box, Card, CardContent, Typography } from "@mui/material";
-import { getRandomNumberBetween } from "@utils/functions/getRandomNumberBetween";
 import { isValidArray } from "@utils/functions/isValidArray";
 import { FC, useMemo } from "react";
 import { ProjectRolePortraitBody } from "./ProjectRolePortraitBody";
 import { parseHtml } from "@utils/functions/parseHtml";
 import { getSeparableTitle } from "@utils/functions/getSeparableTitle";
 import { ProjectRolePortraitDescriptionItem } from "./ProjectRolePortraitDescriptionItem";
-
-const placeholderPathsMale = [
-  "/img/portrait-single/portrait-placeholder-single-1.jpg",
-  "/img/portrait-single/portrait-placeholder-single-2.jpg",
-  "/img/portrait-single/portrait-placeholder-single-4.jpg",
-  "/img/portrait-single/portrait-placeholder-single-13.jpg",
-];
-
-const placeholderPathsFemale = [
-  "/img/portrait-single/portrait-placeholder-single-3.jpg",
-  "/img/portrait-single/portrait-placeholder-single-6.jpg",
-  "/img/portrait-single/portrait-placeholder-single-7.jpg",
-];
-
-const placeholderPathsRandom = [
-  "/img/portrait-single/portrait-placeholder-single-5.jpg",
-  "/img/portrait-single/portrait-placeholder-single-8.jpg",
-  "/img/portrait-single/portrait-placeholder-single-9.jpg",
-  "/img/portrait-single/portrait-placeholder-single-10.jpg",
-  "/img/portrait-single/portrait-placeholder-single-11.jpg",
-  "/img/portrait-single/portrait-placeholder-single-12.jpg",
-];
+import { usePortraitPlaceholder } from "./usePortraitPlaceholder";
 
 interface ProjectRolePortraitProps {
   portrait: ProjectPortraitWithRoles | ProjectPortraitDto;
@@ -56,38 +34,7 @@ export const ProjectRolePortrait: FC<ProjectRolePortraitProps> = ({
     return "";
   }, [portrait]);
 
-  const placeholderUrl = useMemo(() => {
-    let placeholderPaths = [];
-    if (
-      !portrait.portrait_mode ||
-      portrait.portrait_mode === "male" ||
-      portrait.portrait_mode === "random"
-    ) {
-      placeholderPaths.push(...placeholderPathsMale);
-    }
-
-    if (
-      portrait.portrait_mode === "female" ||
-      portrait.portrait_mode === "random"
-    ) {
-      placeholderPaths.push(...placeholderPathsFemale);
-    }
-
-    if (portrait.portrait_mode === "random") {
-      placeholderPaths.push(...placeholderPathsRandom);
-    }
-
-    if (portrait.last_name?.toLowerCase() === "schendel") {
-      placeholderPaths = placeholderPathsRandom;
-    }
-
-    const placeholderIndex = getRandomNumberBetween(
-      0,
-      placeholderPaths.length - 1
-    );
-
-    return placeholderPaths[placeholderIndex];
-  }, [portrait.last_name, portrait.portrait_mode]);
+  const placeholderUrl = usePortraitPlaceholder(portrait);
 
   const projectRoles = useMemo(() => {
     const portraitRoles = (portrait as ProjectPortraitWithRoles)?.projectRoles;

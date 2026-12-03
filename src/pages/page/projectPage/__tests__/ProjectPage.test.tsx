@@ -77,6 +77,35 @@ describe("ProjectPage", () => {
     expect(mounts.content).toBe(1);
   });
 
+  it("shows the project frame around the children before the page has answered", () => {
+    useGlobalStore.setState((state) => {
+      state.projects = {
+        [PROJECT_ID]: {
+          id: PROJECT_ID,
+          title: "Annie",
+          url: "/projekte/annie/",
+        } as ProjectDto,
+      };
+      return state;
+    });
+
+    render(
+      <ThemeProvider theme={{ [THEME_ID]: mfTheme }}>
+        <MemoryRouter>
+          <ProjectPage awaitingProjectId={PROJECT_ID}>
+            <PageContentsStandIn />
+          </ProjectPage>
+        </MemoryRouter>
+      </ThemeProvider>
+    );
+
+    expect(screen.getByTestId("project-header")).toHaveTextContent("Annie");
+    expect(screen.getByTestId("project-sidebar")).toBeInTheDocument();
+    expect(screen.getByTestId("project-main-content")).toContainElement(
+      screen.getByText("Seiteninhalt")
+    );
+  });
+
   it("names the header image link after the project", () => {
     useGlobalStore.setState((state) => {
       state.projects = {

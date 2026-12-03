@@ -1,19 +1,34 @@
-import { FC, useEffect, useMemo, useState } from "react";
+import { FC, useEffect, useMemo, useRef, useState } from "react";
 import { useGlobalStore } from "@src/store/global.store";
-import { Box, Button, ButtonGroup } from "@mui/material";
+import { Box } from "@mui/material";
+import { LogoLoader } from "@components/logoLoader/LogoLoader";
+import { LoadingOverlay } from "@components/loadingOverlay/LoadingOverlay";
 import { projectRoleStyles } from "./projectRole.styles";
 import {
+  selectProjectCasts,
+  selectProjectPortraits,
   selectProjectRoles,
   selectProjectSeasons,
 } from "@src/store/projectRoles/projectRoles.selectors";
-import { ProjectRolePortraits } from "./components/ProjectRolePortraits";
-import { getPortraitIdsTree } from "./functions/getPortraitIdsTree";
-import { ProjectSubrole } from "./components/ProjectSubrole";
-import { ProjectRoleDto } from "@models/project-role/project-role-dto.model";
+import { getSeasonIds } from "./functions/getSeasonIds";
+import { RoleLayoutNodeView } from "./components/RoleLayoutNodeView";
+import {
+  buildRoleLayout,
+  hasLayoutPortraits,
+} from "./functions/buildRoleLayout";
 import { ProjectSeasonDto } from "@models/project-role/project-season-dto.model";
 import { isValidArray } from "@utils/functions/isValidArray";
-import { Link, useSearchParams } from "react-router";
+import { useSearchParams } from "react-router";
 import { useProjectRolesApi } from "@api/hooks/useProjectRolesApi";
+import { ProjectRoleToolbar } from "./components/ProjectRoleToolbar";
+import { ProjectRoleJumpBar } from "./components/ProjectRoleJumpBar";
+import { ProjectRoleSeasonMenu } from "./components/ProjectRoleSeasonMenu";
+import { ProjectRoleSeasonSwitch } from "./components/ProjectRoleSeasonSwitch";
+import { parseRoleView } from "./functions/roleView";
+import { useScrollToRoleStart } from "./functions/roleNavigation";
+import { useRoleViewScroll } from "./functions/useRoleViewScroll";
+import { useToggleBesideSeasons } from "./functions/useToggleBesideSeasons";
+import { getListHeadingSections } from "./functions/groupListSections";
 
 interface ProjectRoleProps {
   id?: number;
@@ -22,11 +37,15 @@ interface ProjectRoleProps {
 export const ProjectRole: FC<ProjectRoleProps> = ({ id }) => {
   const projectRoles = useGlobalStore(selectProjectRoles);
   const projectSeasons = useGlobalStore(selectProjectSeasons);
+  const projectPortraits = useGlobalStore(selectProjectPortraits);
+  const projectCasts = useGlobalStore(selectProjectCasts);
   const { loadProjectRoles } = useProjectRolesApi();
 
   const [searchParams] = useSearchParams();
 
-  const [isLoading, setIsLoading] = useState(false);
+  // Id of the role whose load has ended; the first render of a role counts as loading, so there is no empty frame.
+  const [loadedId, setLoadedId] = useState<number | undefined>();
+  const isLoading = !!id && loadedId !== id;
 
   useEffect(() => {
     if (!id) {
@@ -36,11 +55,10 @@ export const ProjectRole: FC<ProjectRoleProps> = ({ id }) => {
     let cancelled = false;
 
     const load = async () => {
-      setIsLoading(true);
       await loadProjectRoles(id);
 
       if (!cancelled) {
-        setIsLoading(false);
+        setLoadedId(id);
       }
     };
 
@@ -59,47 +77,12 @@ export const ProjectRole: FC<ProjectRoleProps> = ({ id }) => {
     return projectRoles[id];
   }, [id, projectRoles]);
 
-  const subRoles = useMemo((): ProjectRoleDto[] | undefined => {
-    if (!currentRole?.child_ids?.length) {
-      return undefined;
-    }
-
-    return currentRole.child_ids
-      .map((id) => projectRoles[id])
-      .filter((subrole) => subrole?.id) as ProjectRoleDto[];
-  }, [currentRole, projectRoles]);
-
-  // Portrait Ids Tree for the current role with all subroles
-  const portraitIdsTree = useMemo(
-    () => getPortraitIdsTree(currentRole, projectRoles),
+  // Seasons the page can show: those of the role and its visible, non-teaser sub-roles
+  // Participants without a season (id 0) show in every season, so they get no switch entry of their own.
+  const seasonIds = useMemo(
+    () => getSeasonIds(currentRole, projectRoles).filter((id) => id > 0),
     [currentRole, projectRoles]
   );
-
-  const currentViewType = useMemo(() => {
-    return (currentRole as ProjectRoleDto)?.view_type;
-  }, [currentRole]);
-
-  const showSubroles = useMemo(() => {
-    if (!currentViewType) {
-      return true;
-    }
-
-    return [
-      "as_block",
-      // "as_block_with_roles",
-      "subroles_teaser",
-      "by_cast",
-      "as_cast_block",
-    ].includes(currentViewType);
-  }, [currentViewType]);
-
-  const seasonIds = useMemo(() => {
-    const iterator = portraitIdsTree?.keys();
-    if (!iterator) {
-      return [];
-    }
-    return Array.from(iterator);
-  }, [portraitIdsTree]);
 
   const seasons = useMemo(() => {
     return seasonIds.map((id) => {
@@ -149,9 +132,58 @@ export const ProjectRole: FC<ProjectRoleProps> = ({ id }) => {
   }, [seasons, selectedSeasonId]);
 
   const isSeasonSelectable = useMemo(
-    () => seasons?.length && seasons.length >= 2,
+    () => !!seasons?.length && seasons.length >= 2,
     [seasons.length]
   );
+
+  const layout = useMemo(
+    () =>
+      id
+        ? buildRoleLayout(
+            id,
+            projectRoles,
+            projectPortraits,
+            projectCasts,
+            currentSeasonId
+          )
+        : undefined,
+    [id, projectRoles, projectPortraits, projectCasts, currentSeasonId]
+  );
+
+  // Cards and list differ only for portraits: a page of teasers alone has nothing to switch.
+  const hasContent = !!layout && hasLayoutPortraits(layout.root);
+
+  // From two sections with people on: the bar then carries the toggle, otherwise it stays in the toolbar.
+  // Teasers stand in a row, so they alone never get a bar.
+  // In the list, sections that are one row each lose their heading and so their entry.
+  const isList = parseRoleView(searchParams) === "list";
+  const barSections = useMemo(() => {
+    if (!layout) {
+      return [];
+    }
+    return isList ? getListHeadingSections(layout.sections) : layout.sections;
+  }, [layout, isList]);
+  const hasJumpBar =
+    barSections.filter((section) => section.kind !== "teaser").length >= 2;
+
+  // Pages without a jump bar keep the cards/list switch in a toolbar that sticks like the bar does.
+  const hasToolbar = hasContent && !hasJumpBar;
+
+  // Without a bar the switch stands in the line of the season buttons, at its right end, when it fits there.
+  const rootRef = useRef<HTMLDivElement>(null);
+  const isToggleInline = useToggleBesideSeasons(
+    rootRef,
+    hasToolbar && isSeasonSelectable,
+    [seasons, currentSeasonId, isLoading && !currentRole]
+  );
+
+  // The buttons above the view are the choice at rest; the menu takes over in the bar or toolbar once it sticks.
+  const seasonMenu = isSeasonSelectable ? (
+    <ProjectRoleSeasonMenu
+      seasons={seasons}
+      currentSeasonId={currentSeasonId}
+    />
+  ) : null;
 
   // const handleSeasonChange = (
   //   _event: React.SyntheticEvent,
@@ -160,67 +192,47 @@ export const ProjectRole: FC<ProjectRoleProps> = ({ id }) => {
   //   setSelectedSeasonId(newValue);
   // };
 
-  if (isLoading) {
-    return;
+  useRoleViewScroll(parseRoleView(searchParams));
+  useScrollToRoleStart(!(isLoading && !currentRole));
+
+  // Without data for this role the logo stands in for the page; with data (stored from an earlier visit) the page
+  // shows at once and only a thin bar tells that it is refreshed.
+  if (isLoading && !currentRole) {
+    return <LogoLoader />;
   }
 
   // TODO: Seasons zusammenfassen, wenn sie gleich sind
 
   return (
     <Box
-      className="project-role"
+      className={[
+        "project-role",
+        hasJumpBar ? "has-jumpbar" : "",
+        hasToolbar ? "has-toolbar" : "",
+        isToggleInline ? "toggle-inline" : "",
+      ]
+        .filter(Boolean)
+        .join(" ")}
       data-testid="project-role"
+      ref={rootRef}
       sx={projectRoleStyles}
     >
-      {isSeasonSelectable && (
-        <Box className="season-selection">
-          <ButtonGroup variant="contained">
-            {seasons.map((season) => {
-              const searchParams = new URLSearchParams({
-                season: season.id || "",
-              } as Record<string, string>);
-              return (
-                <Button
-                  key={season.id}
-                  // color={
-                  //   season.id === currentSeasonId
-                  //     ? "contrast"
-                  //     : "projectPrimary"
-                  // }
-                  component={Link}
-                  to={{ pathname: "..", search: searchParams.toString() }}
-                >
-                  {season.title}
-                </Button>
-              );
-            })}
-          </ButtonGroup>
-        </Box>
-      )}
+      <LoadingOverlay visible={isLoading} onlyProgress />
 
-      {(currentRole as ProjectRoleDto)?.participants && (
-        <ProjectRolePortraits
-          role={currentRole as ProjectRoleDto}
-          portraitIdsTree={portraitIdsTree}
-          subroles={
-            currentViewType === "as_block_with_roles" ? subRoles : undefined
-          }
+      {isSeasonSelectable && (
+        <ProjectRoleSeasonSwitch
+          seasons={seasons}
           currentSeasonId={currentSeasonId}
         />
       )}
 
-      {!!subRoles?.length && showSubroles && (
-        <Box className="subroles-container">
-          {subRoles?.map((childRole) => (
-            <ProjectSubrole
-              key={childRole?.id}
-              role={childRole}
-              portraitIdsTree={portraitIdsTree}
-              currentSeasonId={currentSeasonId}
-            />
-          ))}
-        </Box>
+      {hasToolbar && <ProjectRoleToolbar actions={seasonMenu} />}
+
+      {layout && hasJumpBar && (
+        <ProjectRoleJumpBar sections={barSections} actions={seasonMenu} />
       )}
+
+      {layout && <RoleLayoutNodeView node={layout.root} />}
     </Box>
   );
 };

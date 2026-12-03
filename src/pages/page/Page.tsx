@@ -5,6 +5,7 @@ import { useGlobalStore } from "@src/store/global.store";
 import { PageContents } from "./pageContents/PageContents";
 import { ProjectPage } from "./projectPage/ProjectPage";
 import { LoadingOverlay } from "@components/loadingOverlay/LoadingOverlay";
+import { LogoLoader } from "@components/logoLoader/LogoLoader";
 import { Box } from "@mui/material";
 import { useLocation } from "react-router";
 import {
@@ -185,7 +186,29 @@ export const Page = () => {
   // Until the first content is complete, nothing of the page is shown (it may already be in the store).
   const isAwaitingContent = isLoading && !hadPage;
   const shownPage = isAwaitingContent ? undefined : page;
+
+  const hasErrorAnswer = !isLoading && isError(loadResponse);
+
+  // The project frame (header image, title, sidebar) belongs to the path, not to the page's answer: while the first
+  // content of a project page loads, it stands with the logo in its content column, and an error answer for an
+  // unknown address below the project path keeps it with the error card in that column. Only with the project's
+  // details in the store, otherwise sidebar and header would arrive later and push the page around.
+  const frameProjectId = useGlobalStore((state) => {
+    if (!isAwaitingContent && !hasErrorAnswer) {
+      return undefined;
+    }
+
+    const project = findProjectOfPath(state.projects, currentPath);
+
+    return project && state.projectDetails?.[project.id]?.id
+      ? project.id
+      : undefined;
+  });
   useShowPageBelowHeader(shownPage);
+
+  const errorCard = isError(loadResponse) && (
+    <ErrorCard errorResponse={loadResponse as AxiosError<ErrorResponseDto>} />
+  );
 
   return (
     <Box
@@ -195,19 +218,17 @@ export const Page = () => {
     >
       {page?.id && <SeoHeaders page={page}></SeoHeaders>}
 
-      <ProjectPage page={shownPage}>
-        <LoadingOverlay
-          visible={isLoading}
-          onlyProgress={!!shownPage?.id}
-        ></LoadingOverlay>
+      <ProjectPage page={shownPage} awaitingProjectId={frameProjectId}>
+        {isLoading && !shownPage?.id ? (
+          <LogoLoader />
+        ) : (
+          <LoadingOverlay visible={isLoading} onlyProgress></LoadingOverlay>
+        )}
         <PageContents page={shownPage} onUnlocked={reloadPage}></PageContents>
+        {frameProjectId !== undefined && errorCard}
       </ProjectPage>
 
-      {isError(loadResponse) && (
-        <ErrorCard
-          errorResponse={loadResponse as AxiosError<ErrorResponseDto>}
-        />
-      )}
+      {frameProjectId === undefined && errorCard}
 
       <Breadcrumbs items={shownPage?.breadcrumbs}></Breadcrumbs>
     </Box>

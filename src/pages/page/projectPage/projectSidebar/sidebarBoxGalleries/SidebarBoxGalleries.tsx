@@ -3,11 +3,12 @@ import { isValidArray } from "@utils/functions/isValidArray";
 
 import { Box, Button, Typography } from "@mui/material";
 import { sidebarBoxGalleriesStyles } from "./sidebarBoxGalleries.styles";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { ProjectDetailsDto } from "@models/project-dto.model";
 import { ImageDto } from "@models/image-dto.model";
 import { ContentGallerySlider } from "@components/contentBlocks/variants/contentGallery/galleryTypes/contentGallerySlider/ContentGallerySlider";
 import { Link } from "react-router";
+import { getGalleryFrameRatio } from "./getGalleryFrameRatio";
 
 type SidebarBoxGalleriesData = ProjectDetailsDto["images"];
 
@@ -19,6 +20,11 @@ export interface SidebarBoxGalleriesProps {
   onLightboxOpen?: () => void;
   /** Called when the box is left: after the lightbox closed, or on the link to all galleries. */
   onClose?: () => void;
+  /**
+   * Where to show the previous/next buttons, e.g. a dialog header. `undefined`: in the row of the box title; `null`:
+   * the place is not yet there.
+   */
+  actionsContainer?: HTMLElement | null;
 }
 
 export const SidebarBoxGalleries: React.FC<SidebarBoxGalleriesProps> = ({
@@ -26,8 +32,10 @@ export const SidebarBoxGalleries: React.FC<SidebarBoxGalleriesProps> = ({
   showTitle,
   onLightboxOpen,
   onClose,
+  actionsContainer,
 }) => {
   const { t } = useTranslation();
+  const [titleActions, setTitleActions] = useState<HTMLElement | null>(null);
 
   const gallery = useMemo(
     () =>
@@ -35,6 +43,11 @@ export const SidebarBoxGalleries: React.FC<SidebarBoxGalleriesProps> = ({
         (item) => isValidArray(item.images) && item.images.length
       )?.[0],
     [data?.galleries]
+  );
+
+  const frameRatio = useMemo(
+    () => getGalleryFrameRatio((gallery?.images as ImageDto[]) ?? []),
+    [gallery]
   );
 
   if (!isValidArray(data?.galleries) || !data?.galleries.length) {
@@ -53,14 +66,25 @@ export const SidebarBoxGalleries: React.FC<SidebarBoxGalleriesProps> = ({
         </Typography>
       )}
 
+      {showTitle !== false && actionsContainer === undefined && (
+        <Box className="box-actions" ref={setTitleActions} />
+      )}
+
       {gallery && (
-        <Box className="gallery-container aspect-ratio ar-8-5">
-          <Box className="gallery ar-content ">
+        <Box
+          className="gallery-frame"
+          data-frame-ratio={frameRatio.toFixed(3)}
+          style={{ aspectRatio: frameRatio }}
+        >
+          <Box className="gallery">
             <ContentGallerySlider
               images={gallery.images as ImageDto[]}
               detailLink={gallery.url}
               onOpen={onLightboxOpen}
               onClose={onClose}
+              actionsContainer={
+                actionsContainer === undefined ? titleActions : actionsContainer
+              }
             />
           </Box>
         </Box>
@@ -69,11 +93,11 @@ export const SidebarBoxGalleries: React.FC<SidebarBoxGalleriesProps> = ({
       {!!data?.galleries_page_url && (
         <Button
           variant="contained"
-          color="secondary"
+          color="projectPrimary"
           component={Link}
           to={data.galleries_page_url}
-          fullWidth
           size="small"
+          sx={{ display: "flex", width: "fit-content" }}
           onClick={onClose}
         >
           {t("project.galleries.more")}

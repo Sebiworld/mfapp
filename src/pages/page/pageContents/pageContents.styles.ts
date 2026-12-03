@@ -1,20 +1,11 @@
 import { SxProps, Theme } from "@mui/material";
+import {
+  GROUP_IMAGE_MAX_HEIGHT,
+  GROUP_IMAGE_MAX_WIDTH,
+} from "../templateContents/projectRole/functions/groupImageSize";
 
 export const pageContentsStyles: SxProps<Theme> = (theme) => ({
   background: theme.vars.palette.background.default,
-
-  // Read by assistive tech, invisible on screen.
-  ".visually-hidden": {
-    position: "absolute",
-    width: "1px",
-    height: "1px",
-    margin: "-1px",
-    padding: 0,
-    overflow: "hidden",
-    clip: "rect(0 0 0 0)",
-    whiteSpace: "nowrap",
-    border: 0,
-  },
 
   // With the strip card the hero is lower, so the card fits in the first screen. The card's data is requested
   // during app initialization, so the hero usually starts at this height instead of shrinking later.
@@ -56,6 +47,44 @@ export const pageContentsStyles: SxProps<Theme> = (theme) => ({
       position: "relative",
       maxWidth: "100%",
       width: "38em",
+    },
+  },
+
+  // Group image of a team page: above the title box, from its left edge, limited like a team teaser.
+  ".page-group-image": {
+    margin: "32px 32px 0",
+
+    [theme.breakpoints.down("sm")]: {
+      margin: "16px 16px 0",
+    },
+
+    ".group-image": {
+      width: "auto",
+      maxWidth: `min(100%, ${GROUP_IMAGE_MAX_WIDTH}px)`,
+
+      figcaption: {
+        display: "none",
+      },
+
+      img: {
+        width: "auto",
+        height: "auto",
+        maxWidth: "100%",
+        maxHeight: `${GROUP_IMAGE_MAX_HEIGHT}px`,
+      },
+
+      // With known dimensions the box has its final size up front; the picture fills it.
+      "&.has-size": {
+        maxWidth: "100%",
+
+        "figure, picture, img": {
+          display: "block",
+          width: "100%",
+          height: "100%",
+          margin: 0,
+          objectFit: "contain",
+        },
+      },
     },
   },
 

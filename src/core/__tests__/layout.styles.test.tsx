@@ -32,7 +32,37 @@ const renderWithLastChapter = (surface: string): HTMLElement => {
   return container.querySelector(".main-content") as HTMLElement;
 };
 
+/**
+ * Renders the layout with a role page bar (or any other child) inside the route's element.
+ * @param barClass - class of the sticky bar inside the page, or empty for none
+ * @returns the main content element
+ */
+const renderWithBar = (barClass: string): HTMLElement => {
+  const { container } = render(
+    <ThemeProvider theme={{ [THEME_ID]: mfTheme }} noSsr defaultMode="light">
+      <Box sx={layoutStyles}>
+        <Box className="main-content">
+          <Box className="page">{barClass && <Box className={barClass} />}</Box>
+        </Box>
+      </Box>
+    </ThemeProvider>
+  );
+
+  return container.querySelector(".main-content") as HTMLElement;
+};
+
 describe("layout styles", () => {
+  it.each(["role-jumpbar", "role-toolbar", "role-cast-header"])(
+    "does not make the content a scroll container when a sticky %s is inside, so the bar can stick to the viewport",
+    (barClass) => {
+      expect(getComputedStyle(renderWithBar(barClass)).overflow).toBe("clip");
+    }
+  );
+
+  it("keeps scrolling content when no sticky bar is inside", () => {
+    expect(getComputedStyle(renderWithBar("")).overflow).toBe("auto");
+  });
+
   it("continues a light slate last chapter below it, so breadcrumbs and footer band do not sit on white", () => {
     const mainContent = renderWithLastChapter("secondary-light");
 

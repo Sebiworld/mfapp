@@ -27,6 +27,19 @@ export const globalContentStyles: Interpolation<Theme>[] = [
         animationDuration: "150ms",
       },
 
+    // Read by assistive tech, invisible on screen.
+    ".visually-hidden": {
+      position: "absolute",
+      width: "1px",
+      height: "1px",
+      margin: "-1px",
+      padding: 0,
+      overflow: "hidden",
+      clip: "rect(0 0 0 0)",
+      whiteSpace: "nowrap",
+      border: 0,
+    },
+
     // MUI removes the outline of its buttons and links; currentColor keeps the ring readable on light, dark and
     // orange surfaces alike.
     "a, button, [role='button'], [tabindex]:not([tabindex='-1'])": {

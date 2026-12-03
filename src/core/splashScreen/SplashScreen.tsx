@@ -8,11 +8,10 @@ import {
   useRef,
   useState,
 } from "react";
-import { MfLogo } from "@components/mfLogo/MfLogo";
+import { SplashLogo } from "@components/splashLogo/SplashLogo";
 import { useTranslation } from "react-i18next";
 import { Box, Typography } from "@mui/material";
 import { RemoveScroll } from "react-remove-scroll";
-import { useReducedMotion } from "@utils/hooks/useReducedMotion";
 import { useSplashMessage } from "./useSplashMessage";
 import { getBootSplashElapsedMs, removeBootSplash } from "./bootSplash";
 
@@ -48,7 +47,6 @@ export const SplashScreen = ({
   onExited,
 }: SplashScreenProps): ReactElement | null => {
   const { t } = useTranslation();
-  const reduceMotion = useReducedMotion();
   const [isRendered, setIsRendered] = useState(Boolean(visible));
   const [hasRotated, setHasRotated] = useState(false);
   const isVisibleAtMount = useRef(Boolean(visible));
@@ -124,10 +122,7 @@ export const SplashScreen = ({
       >
         <Box className="splash-content">
           <Box className="logo-container">
-            <Box className="logo-wrap">
-              <MfLogo layout="vertical"></MfLogo>
-              {isLoading && !reduceMotion && <Box className="logo-shimmer" />}
-            </Box>
+            <SplashLogo shimmer={isLoading} />
           </Box>
 
           <Box className="message-container">

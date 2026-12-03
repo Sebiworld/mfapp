@@ -29,6 +29,14 @@ export const layoutStyles: SxProps<Theme> = (theme) => ({
       "--header-offset": "0px",
     },
 
+    // A sticky bar (role page jump bar or toolbar, cast header of a list) sticks to the viewport only when no scroll
+    // container lies between it and the viewport. Clipping cuts the overflow like `auto` did, without being a scroll
+    // container.
+    "&:has(.role-jumpbar, .role-toolbar, .role-cast-header)": {
+      overflow: "clip",
+      display: "flow-root",
+    },
+
     // The first child, written without ":first-child", which emotion reports as unsafe for server rendering.
     "&>:not(* + *):not(.footer-wrapper)": {
       borderTopWidth: "var(--header-offset)",

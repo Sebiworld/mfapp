@@ -36,6 +36,56 @@ export const hasRoleEntries = (role: RoleEntry): boolean => {
   );
 };
 
+/** True when the role lists a person or open position that belongs to a cast. */
+const hasCasts = (role: RoleEntry): boolean =>
+  ((role as ProjectRoleDto).participants ?? []).some(
+    (participant) =>
+      (!!participant.portrait_ids?.length ||
+        !!participant.amount_positions_available) &&
+      !!participant.cast_ids?.some((id) => id > 0)
+  );
+
+/** True when the role or a descendant lists someone that belongs to a cast. */
+const hasTreeCasts = (
+  role: RoleEntry,
+  roles: PerformanceRolesDto["roles"],
+  visited: Set<number> = new Set()
+): boolean => {
+  if (visited.has(role.id)) {
+    return false;
+  }
+  const path = new Set(visited).add(role.id);
+
+  return (
+    hasCasts(role) ||
+    (role.child_ids ?? []).some((childId) => {
+      const child = roles[childId];
+      return !!child?.id && hasTreeCasts(child, roles, path);
+    })
+  );
+};
+
+/** True when the role or a descendant lists a person or open position. */
+const hasTreeEntries = (
+  role: RoleEntry,
+  roles: PerformanceRolesDto["roles"],
+  visited: Set<number>
+): boolean => {
+  if (visited.has(role.id)) {
+    return false;
+  }
+  const path = new Set(visited).add(role.id);
+
+  return (
+    hasRoleEntries(role) ||
+    (role.child_ids ?? []).some((childId) => {
+      const child = roles[childId];
+      return !!child?.id && hasTreeEntries(child, roles, path);
+    })
+  );
+};
+
+/** Builds the node of one role; a role already on the path or without anything to show yields nothing. */
 const buildNode = (
   role: RoleEntry,
   roles: PerformanceRolesDto["roles"],
@@ -58,15 +108,22 @@ const buildNode = (
 
   const hasEntries = hasRoleEntries(role);
 
-  if ((role as ProjectRoleDto).view_type === "as_block_with_roles") {
-    const subroles = childRoles.filter((child) =>
-      hasRoleEntries(child)
-    ) as ProjectRoleDto[];
+  // Same automatic rule as the role page: a group without casts lists its sub-roles as captions of the portraits,
+  // as long as the sub-roles themselves have no people below them.
+  const subroles = childRoles.filter((child) =>
+    hasRoleEntries(child)
+  ) as ProjectRoleDto[];
 
-    if (!hasEntries && !subroles.length) {
-      return undefined;
-    }
-
+  if (
+    subroles.length &&
+    !hasTreeCasts(role, roles) &&
+    !childRoles.some((child) =>
+      (child.child_ids ?? []).some((grandId) => {
+        const grand = roles[grandId];
+        return !!grand?.id && hasTreeEntries(grand, roles, path);
+      })
+    )
+  ) {
     return { role, children: [], subroles, hasEntries };
   }
 

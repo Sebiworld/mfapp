@@ -1,13 +1,7 @@
-import { ProjectPortraitWithRoles } from "@models/project-role/project-portrait-dto.model";
-import { CastDto } from "@models/utility-types/performance-dto.model";
 import { Box, Typography } from "@mui/material";
 import { FC } from "react";
+import { ProjectRoleCastColumn } from "../functions/buildRoleLayout";
 import { ProjectRolePortrait } from "./ProjectRolePortrait";
-
-export interface ProjectRoleCastColumn {
-  cast: CastDto;
-  portraits: ProjectPortraitWithRoles[];
-}
 
 interface ProjectRoleCastColumnsProps {
   columns: ProjectRoleCastColumn[];

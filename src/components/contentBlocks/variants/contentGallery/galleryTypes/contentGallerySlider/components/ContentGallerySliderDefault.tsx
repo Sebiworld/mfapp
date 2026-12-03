@@ -1,5 +1,5 @@
 import { ImageDto } from "@models/image-dto.model";
-import { Box, Button } from "@mui/material";
+import { Box, Button, IconButton } from "@mui/material";
 
 import { Swiper, SwiperRef, SwiperSlide } from "swiper/react";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
@@ -13,6 +13,7 @@ import "swiper/css/bundle";
 import { ContentGallerySliderItem } from "./ContentGallerySliderItem";
 import { useTranslation } from "react-i18next";
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 
 interface ContentGallerySliderDefaultProps {
   images: ImageDto[];
@@ -21,6 +22,11 @@ interface ContentGallerySliderDefaultProps {
   openGallery: (index: number) => void;
   detailLink?: string;
   onLinkClick?: () => void;
+  /**
+   * Where to show the previous/next buttons instead of next to the slider. `undefined`: next to the slider; `null`:
+   * not yet known, so the buttons are not shown; an element: the buttons are shown in it.
+   */
+  actionsContainer?: HTMLElement | null;
 }
 
 export const ContentGallerySliderDefault: React.FC<
@@ -32,6 +38,7 @@ export const ContentGallerySliderDefault: React.FC<
   activeIndex,
   detailLink,
   onLinkClick,
+  actionsContainer,
 }) => {
   const { t } = useTranslation();
   const swiperElRef = useRef<SwiperRef | null>(null);
@@ -43,12 +50,16 @@ export const ContentGallerySliderDefault: React.FC<
     swiperElRef.current?.swiper?.slideTo(activeIndex, 0);
   }, [activeIndex]);
 
+  const slidePrev = () => swiperElRef.current?.swiper.slidePrev();
+  const slideNext = () => swiperElRef.current?.swiper.slideNext();
+
   return (
     <Box className="slider-wrapper default-slider">
       <Swiper
         init={true}
         modules={[Thumbs, Pagination, Virtual]}
-        slidesPerView={"auto"}
+        // In a place of its own (the sidebar) each slide fills the frame; elsewhere slides keep their size.
+        slidesPerView={actionsContainer === undefined ? "auto" : 1}
         spaceBetween={16}
         centeredSlides={false}
         virtual
@@ -87,23 +98,53 @@ export const ContentGallerySliderDefault: React.FC<
         ))}
       </Swiper>
 
-      <Button
-        className="swiper-action action-prev icon-only"
-        variant="contained"
-        startIcon={<ArrowBackIcon />}
-        onClick={() => swiperElRef.current?.swiper.slidePrev()}
-        title={t("general.actions.previous")}
-        disabled={!allowSlidePrev}
-      ></Button>
+      {actionsContainer === undefined ? (
+        <>
+          <Button
+            className="swiper-action action-prev icon-only"
+            variant="contained"
+            startIcon={<ArrowBackIcon />}
+            onClick={slidePrev}
+            title={t("general.actions.previous")}
+            disabled={!allowSlidePrev}
+          ></Button>
 
-      <Button
-        className="swiper-action action-next icon-only"
-        variant="contained"
-        startIcon={<ArrowForwardIcon />}
-        onClick={() => swiperElRef.current?.swiper.slideNext()}
-        title={t("general.actions.forward")}
-        disabled={!allowSlideNext}
-      ></Button>
+          <Button
+            className="swiper-action action-next icon-only"
+            variant="contained"
+            startIcon={<ArrowForwardIcon />}
+            onClick={slideNext}
+            title={t("general.actions.forward")}
+            disabled={!allowSlideNext}
+          ></Button>
+        </>
+      ) : (
+        actionsContainer &&
+        createPortal(
+          <>
+            <IconButton
+              className="swiper-action action-prev icon-only"
+              onClick={slidePrev}
+              title={t("general.actions.previous")}
+              aria-label={t("general.actions.previous")}
+              disabled={!allowSlidePrev}
+            >
+              <ArrowBackIcon />
+            </IconButton>
+
+            <IconButton
+              className="swiper-action action-next icon-only"
+              onClick={slideNext}
+              title={t("general.actions.forward")}
+              aria-label={t("general.actions.forward")}
+              disabled={!allowSlideNext}
+            >
+              <ArrowForwardIcon />
+            </IconButton>
+          </>,
+          actionsContainer
+        )
+      )}
     </Box>
   );
 };

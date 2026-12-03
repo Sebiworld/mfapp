@@ -23,29 +23,6 @@ const fadeOut = keyframes`
   }
 `;
 
-// Lengths on SVG parts are user units of the logo's viewBox, so the rise scales with the logo.
-const rise = keyframes`
-  from {
-    opacity: 0;
-    transform: translateY(40px);
-  }
-
-  to {
-    opacity: 1;
-    transform: none;
-  }
-`;
-
-const wipeX = keyframes`
-  from {
-    transform: scaleX(0);
-  }
-
-  to {
-    transform: scaleX(1);
-  }
-`;
-
 const messageIn = keyframes`
   from {
     opacity: 0;
@@ -55,16 +32,6 @@ const messageIn = keyframes`
   to {
     opacity: 1;
     transform: none;
-  }
-`;
-
-const shimmer = keyframes`
-  from {
-    transform: translateX(-100%);
-  }
-
-  to {
-    transform: translateX(230%);
   }
 `;
 
@@ -83,10 +50,6 @@ export const splashScreenStyles: SxProps<Theme> = (theme) => ({
   zIndex: 10000,
   backgroundColor: theme.vars.palette.background.default,
   color: theme.vars.palette.text.primary,
-  "--splash-shimmer-color": "rgba(255, 255, 255, 0.6)",
-  ...theme.applyStyles("dark", {
-    "--splash-shimmer-color": "rgba(253, 142, 0, 0.85)",
-  }),
 
   ".splash-content": {
     position: "absolute",
@@ -107,64 +70,6 @@ export const splashScreenStyles: SxProps<Theme> = (theme) => ({
     maxWidth: "100%",
     height: "50vh",
     justifyContent: "flex-end",
-  },
-
-  ".logo-wrap": {
-    position: "relative",
-    width: "100%",
-    aspectRatio: "1",
-
-    ".mf-logo": {
-      position: "absolute",
-      inset: 0,
-    },
-
-    svg: {
-      display: "block",
-    },
-  },
-
-  // Logo entrance
-  ".logo-m, .logo-f, .logo-bar": {
-    transformBox: "fill-box",
-  },
-
-  ".logo-m": {
-    animation: `${rise} 320ms var(--mf-ease-out) calc(var(--i) * 35ms - var(--mf-splash-elapsed, 0ms)) both`,
-  },
-
-  ".logo-bar": {
-    transformOrigin: "left center",
-    animation: `${wipeX} 400ms var(--mf-ease-out) ${entranceDelay(150)} both`,
-  },
-
-  ".logo-f": {
-    animation: `${fadeIn} 300ms var(--mf-ease-out) ${entranceDelay(250)} both`,
-  },
-
-  // Shimmer over the logo bar (bar position and height in percent of the square logo)
-  ".logo-shimmer": {
-    position: "absolute",
-    left: 0,
-    right: 0,
-    top: "45.02%",
-    height: "5.27%",
-    overflow: "hidden",
-    pointerEvents: "none",
-    animation: `${fadeIn} 200ms var(--mf-ease-out) ${entranceDelay(550)} both`,
-
-    "&::before": {
-      content: '""',
-      position: "absolute",
-      top: 0,
-      bottom: 0,
-      left: 0,
-      width: "45%",
-      background:
-        "linear-gradient(90deg, transparent, var(--splash-shimmer-color) 50%, transparent)",
-      transform: "translateX(-100%)",
-      animation: `${shimmer} 1.2s linear ${entranceDelay(550)} infinite`,
-    },
   },
 
   ".message-container": {
@@ -216,14 +121,10 @@ export const splashScreenStyles: SxProps<Theme> = (theme) => ({
   },
 
   [REDUCED_MOTION]: {
-    ".logo-m, .logo-f, .logo-bar, .messages, .message-block": {
+    ".messages, .message-block": {
       animation: "none",
       opacity: 1,
       transform: "none",
-    },
-
-    ".logo-shimmer": {
-      display: "none",
     },
 
     ".splash-message.is-entering": {

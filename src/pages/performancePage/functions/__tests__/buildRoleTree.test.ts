@@ -56,11 +56,11 @@ describe("buildRoleTree", () => {
     expect(tree).toHaveLength(1);
   });
 
-  it("shows subroles of a block with roles as descriptions of the portraits", () => {
+  it("shows subroles of a role without casts as descriptions of the portraits", () => {
     const tree = buildRoleTree(
       roles([
         container([10]),
-        role({ id: 10, view_type: "as_block_with_roles", child_ids: [11, 12] }),
+        role({ id: 10, child_ids: [11, 12] }),
         role({ id: 11, participants: [{ portrait_ids: [5] }] }),
         role({ id: 12 }),
       ])
@@ -68,6 +68,47 @@ describe("buildRoleTree", () => {
 
     expect(tree[0].children).toEqual([]);
     expect(tree[0].subroles.map((r) => r.id)).toEqual([11]);
+  });
+
+  it("does the same when the role carries a view_type of the former API", () => {
+    const tree = buildRoleTree(
+      roles([
+        container([10]),
+        { ...role({ id: 10, child_ids: [11] }), view_type: "by_cast" } as never,
+        role({ id: 11, participants: [{ portrait_ids: [5] }] }),
+      ])
+    );
+
+    expect(tree[0].children).toEqual([]);
+    expect(tree[0].subroles.map((r) => r.id)).toEqual([11]);
+  });
+
+  it("keeps subroles as blocks when a cast appears below the role", () => {
+    const tree = buildRoleTree(
+      roles([
+        container([10]),
+        role({ id: 10, child_ids: [11, 12] }),
+        role({ id: 11, participants: [{ portrait_ids: [5], cast_ids: [9] }] }),
+        role({ id: 12, participants: [{ portrait_ids: [6] }] }),
+      ])
+    );
+
+    expect(tree[0].subroles).toEqual([]);
+    expect(tree[0].children.map((n) => n.role.id)).toEqual([11, 12]);
+  });
+
+  it("keeps deeper levels as blocks instead of dropping their people", () => {
+    const tree = buildRoleTree(
+      roles([
+        container([10]),
+        role({ id: 10, child_ids: [11] }),
+        role({ id: 11, child_ids: [12] }),
+        role({ id: 12, participants: [{ portrait_ids: [5] }] }),
+      ])
+    );
+
+    expect(tree[0].subroles).toEqual([]);
+    expect(tree[0].children.map((n) => n.role.id)).toEqual([11]);
   });
 
   it("returns nothing for empty maps, which arrive as arrays", () => {
@@ -84,7 +125,7 @@ describe("buildRoleTree", () => {
         role({
           id: 11,
           child_ids: [10],
-          participants: [{ portrait_ids: [5] }],
+          participants: [{ portrait_ids: [5], cast_ids: [9] }],
         }),
       ])
     );

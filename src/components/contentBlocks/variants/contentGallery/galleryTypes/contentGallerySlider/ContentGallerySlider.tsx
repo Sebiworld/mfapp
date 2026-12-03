@@ -20,6 +20,8 @@ export interface ContentGallerySliderProps {
   galleryType?: string;
   /** Image to open the lightbox at without a click; `null` while there is none. */
   openIndex?: number | null;
+  /** Where the default slider shows its previous/next buttons, see `ContentGallerySliderDefault`. */
+  actionsContainer?: HTMLElement | null;
 }
 
 export const ContentGallerySlider: React.FC<ContentGallerySliderProps> = ({
@@ -29,6 +31,7 @@ export const ContentGallerySlider: React.FC<ContentGallerySliderProps> = ({
   onClose,
   galleryType,
   openIndex,
+  actionsContainer,
 }) => {
   const [activeIndex, setActiveIndex] = useState<number>(0);
 
@@ -86,6 +89,7 @@ export const ContentGallerySlider: React.FC<ContentGallerySliderProps> = ({
           openGallery={openGallery}
           detailLink={detailLink}
           onLinkClick={onClose}
+          actionsContainer={actionsContainer}
         />
       )}
     </Box>

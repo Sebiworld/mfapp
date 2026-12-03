@@ -160,6 +160,14 @@ export const projectPageStyles = (theme: Theme): SystemStyleObject<Theme> => ({
       flexGrow: 1,
       flexShrink: 1,
       overflowX: "hidden",
+
+      // Clipping instead of hiding keeps it from being a scroll container, which a sticky bar inside would stick to.
+      // Only a scroll container may shrink below its content by itself, so the column is told to explicitly:
+      // otherwise a wide child (a long jump bar) stretches the column and gets cut off at its right edge.
+      "&:has(.role-jumpbar, .role-toolbar, .role-cast-header)": {
+        overflowX: "clip",
+        minWidth: 0,
+      },
     },
   },
 });

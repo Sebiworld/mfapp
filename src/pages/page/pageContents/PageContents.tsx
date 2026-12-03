@@ -20,6 +20,9 @@ import {
 import { PageUnlockForm } from "../pageUnlockForm/PageUnlockForm";
 import { PageUnlockContext } from "@src/context/pageUnlock/PageUnlockContext";
 import { useGlobalStore } from "@src/store/global.store";
+import { selectProjectRole } from "@src/store/projectRoles/projectRoles.selectors";
+import { RolePageGroupImage } from "../templateContents/projectRole/components/RolePageGroupImage";
+import { ProjectRoleDto } from "@models/project-role/project-role-dto.model";
 import { selectPageUnlockKey } from "@src/store/pageUnlocks/pageUnlocks.selectors";
 
 /** The home page only points to performances that are at most this many days away. */
@@ -50,6 +53,11 @@ export const PageContents: React.FC<PagesContentsProps> = ({
   const isLocked = page?.locked === true;
   const storedUnlockKey = useGlobalStore(selectPageUnlockKey(page?.id));
   const unlockKey = isLocked ? undefined : storedUnlockKey;
+  const isRolePage = page?.template?.name === "project_role";
+  // Stored role data of this page; a team with a group image shows it above the title.
+  const pageRole = useGlobalStore(
+    selectProjectRole(isRolePage ? page.id : 0)
+  ) as ProjectRoleDto | undefined;
 
   // useEffect(() => {
   //   console.log("page", page);
@@ -166,6 +174,8 @@ export const PageContents: React.FC<PagesContentsProps> = ({
       {page?.template?.name === "project" && !!page.project_id && (
         <NextPerformanceCard projectId={page.project_id} />
       )}
+
+      {isRolePage && <RolePageGroupImage role={pageRole} />}
 
       {page?.template?.name !== "home" && (
         <Paper className="page-content" elevation={0}>

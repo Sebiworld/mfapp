@@ -8,6 +8,13 @@ import { parseHtml } from "@utils/functions/parseHtml";
 import { ProjectRolePortraits } from "./ProjectRolePortraits";
 import { ProjectRoleCastRows } from "./ProjectRoleCastRows";
 import { RoleLayoutNode } from "../functions/buildRoleLayout";
+import { getGroupImageBoxStyle } from "../functions/groupImageSize";
+import {
+  GROUP_PLACEHOLDER_HEIGHT,
+  GROUP_PLACEHOLDER_WIDTH,
+  hasGroupImage,
+} from "../functions/groupPlaceholder";
+import { GroupPlaceholderImage } from "./GroupPlaceholderImage";
 import {
   groupListSections,
   ListSectionGroup,
@@ -55,6 +62,16 @@ export const RoleLayoutNodeView: FC<RoleLayoutNodeViewProps> = ({
     [role.description]
   );
 
+  // A teaser shows the group image, or the placeholder when the team has none (a non-empty list shows nothing). The
+  // box takes its final size from the dimensions, so the text below does not move when the picture arrives.
+  const hasImage = !!role.main_image?.basename;
+  const isPlaceholder = !hasImage && !hasGroupImage(role);
+  const boxStyle = isTeaser
+    ? hasImage
+      ? getGroupImageBoxStyle(role.main_image?.width, role.main_image?.height)
+      : getGroupImageBoxStyle(GROUP_PLACEHOLDER_WIDTH, GROUP_PLACEHOLDER_HEIGHT)
+    : undefined;
+
   const isList = view === "list";
   const portraits = isList ? (
     <ProjectRoleCastRows nodes={[node]} />
@@ -91,13 +108,22 @@ export const RoleLayoutNodeView: FC<RoleLayoutNodeViewProps> = ({
         .filter(Boolean)
         .join(" ")}
     >
-      {isTeaser && role.main_image?.basename && (
-        <Box className="group-image">
-          <LazyPicture
-            image={role.main_image}
-            sizes={[{ width: 800 }]}
-            placeholder={false}
-          />
+      {isTeaser && (hasImage || isPlaceholder) && (
+        <Box
+          className={["group-image", boxStyle ? "has-size" : ""]
+            .filter(Boolean)
+            .join(" ")}
+          style={boxStyle}
+        >
+          {isPlaceholder ? (
+            <GroupPlaceholderImage roleId={role.id} />
+          ) : (
+            <LazyPicture
+              image={role.main_image}
+              sizes={[{ width: 800 }]}
+              placeholder={false}
+            />
+          )}
         </Box>
       )}
 

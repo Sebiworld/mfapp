@@ -66,6 +66,7 @@ describe("PageContents group image of a team page", () => {
 
     expect(order()[0]).toBe("role-group-image");
     expect(box.querySelector("img")).toHaveAttribute("src", "/files/team.png");
+    expect(box.querySelector(".group-placeholder")).toBeNull();
     expect(
       box.compareDocumentPosition(screen.getByText("Kulissenbau")) &
         Node.DOCUMENT_POSITION_FOLLOWING
@@ -100,11 +101,33 @@ describe("PageContents group image of a team page", () => {
     expect(sized.style.width).toBe("200px");
   });
 
-  it("shows nothing without a main image", () => {
+  it("shows the placeholder of the team in a fixed box without a main image", async () => {
     storeRole({ display: "group_image" });
     render(<PageContents page={rolePage()} />);
 
-    expect(screen.queryByTestId("role-group-image")).toBeNull();
+    const box = await screen.findByTestId("role-group-image");
+    const sized = box.firstElementChild as HTMLElement;
+    const img = box.querySelector("img") as HTMLImageElement;
+
+    // Id 5 -> second placeholder; 1500 x 650 limited by the group image size (560 wide).
+    expect(img.getAttribute("src")).toBe(
+      "/img/portrait-group/portrait-placeholder-group-2.jpg"
+    );
+    expect(img).toHaveAttribute("alt", "");
+    expect(sized.style.width).toBe("560px");
+    expect(sized.style.aspectRatio).toBe("1500 / 650");
+    expect(order()[0]).toBe("role-group-image");
+  });
+
+  it("treats an empty image list as no image", async () => {
+    storeRole({ display: "group_image", main_image: [] });
+    render(<PageContents page={rolePage()} />);
+
+    const img = (await screen.findByTestId("role-group-image")).querySelector(
+      "img"
+    );
+
+    expect(img?.getAttribute("src")).toMatch(/portrait-placeholder-group-/);
   });
 });
 

@@ -857,6 +857,18 @@ export const projectRoleStyles: SxProps<Theme> = (theme) => ({
     figcaption: {
       display: "none",
     },
+
+    // With known dimensions the box has its final size up front; the picture fills it.
+    "&.has-size": {
+      "figure, picture, img": {
+        display: "block",
+        width: "100%",
+        height: "100%",
+        maxHeight: "none",
+        margin: 0,
+        objectFit: "contain",
+      },
+    },
   },
 
   ".portraits-container": {

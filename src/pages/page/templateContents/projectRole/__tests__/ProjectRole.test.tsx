@@ -466,7 +466,64 @@ describe("ProjectRole nested layout", () => {
     expect(within(teaser).queryByTestId("project-role-portrait")).toBeNull();
   });
 
-  it("teaser without main_image shows title and link only", async () => {
+  const twoTeams = (mainImage: unknown): void =>
+    store({
+      roles: {
+        1: role({ id: 1, child_ids: [2] }),
+        2: role({
+          id: 2,
+          title: "Maske",
+          display: "group_image",
+          main_image: mainImage as never,
+        }),
+      },
+      casts: {},
+      portraits: {},
+    });
+
+  it("reserves the final box of a teaser for the placeholder and for a real image", async () => {
+    twoTeams(undefined);
+    const { unmount } = renderRole(1);
+    let box = (await screen.findByTestId("role-section")).querySelector(
+      ".group-image"
+    ) as HTMLElement;
+
+    expect(box.style.width).toBe("560px");
+    expect(box.style.aspectRatio).toBe("1500 / 650");
+    unmount();
+
+    projectRolesStoreActions.resetSlice();
+    twoTeams({ basename: "t.jpg", width: 800, height: 800 });
+    renderRole(1);
+    box = (await screen.findByTestId("role-section")).querySelector(
+      ".group-image"
+    ) as HTMLElement;
+
+    expect(box.style.width).toBe("320px");
+    expect(box.style.aspectRatio).toBe("800 / 800");
+  });
+
+  it("a real teaser image without dimensions keeps a box without a fixed size", async () => {
+    twoTeams({ basename: "t.jpg" });
+    renderRole(1);
+    const box = (await screen.findByTestId("role-section")).querySelector(
+      ".group-image"
+    ) as HTMLElement;
+
+    expect(box.style.aspectRatio).toBe("");
+    expect(within(box).getByTestId("lazy-picture")).toBeInTheDocument();
+  });
+
+  it("draws no empty box for a non-empty image list", async () => {
+    twoTeams([{ basename: "t.jpg" }]);
+    renderRole(1);
+    const section = await screen.findByTestId("role-section");
+
+    expect(section.querySelector(".group-image")).toBeNull();
+    expect(within(section).getByText("Maske")).toBeInTheDocument();
+  });
+
+  it("teaser without main_image shows title, link and a decorative placeholder", async () => {
     store({
       roles: {
         1: role({ id: 1, child_ids: [2, 3] }),
@@ -491,7 +548,13 @@ describe("ProjectRole nested layout", () => {
     const teaser = (await screen.findAllByTestId("role-section"))[0];
 
     expect(within(teaser).queryByTestId("lazy-picture")).toBeNull();
+    // Decorative: empty alt, so it has no role "img".
     expect(within(teaser).queryByRole("img")).toBeNull();
+    const placeholder = teaser.querySelector(".group-image img");
+    expect(placeholder).toHaveAttribute("alt", "");
+    expect(placeholder?.getAttribute("src")).toMatch(
+      /^\/img\/portrait-group\/portrait-placeholder-group-[1-4]\.jpg$/
+    );
     expect(within(teaser).getByText("Maske")).toBeInTheDocument();
     expect(
       within(teaser).getByRole("link", { name: "Mehr dazu…" })

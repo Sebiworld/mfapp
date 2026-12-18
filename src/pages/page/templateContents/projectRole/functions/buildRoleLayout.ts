@@ -169,37 +169,9 @@ const collectEntries = (
   return entries;
 };
 
-/** True when the role itself carries a group image (a single image or a non-empty list). */
-const hasGroupImage = (role: RoleEntry): boolean => {
-  const image = (role as { main_image?: unknown }).main_image;
-  return Array.isArray(image)
-    ? image.length > 0
-    : !!(image as { basename?: string } | undefined)?.basename;
-};
-
-/** True when the role or a descendant (hidden subtrees excluded) has a group image, in any season. */
-const hasImageInSubtree = (
-  role: RoleEntry,
-  ctx: Context,
-  visited: Set<number> = new Set()
-): boolean => {
-  if (visited.has(role.id)) {
-    return false;
-  }
-  if (hasGroupImage(role)) {
-    return true;
-  }
-  const path = new Set(visited).add(role.id);
-
-  return getChildren(role, ctx).some(
-    (child) =>
-      getDisplay(child) !== "hidden" && hasImageInSubtree(child, ctx, path)
-  );
-};
-
 /**
- * True when the role has something to show: people in the selected season, or a team teaser with a group image
- * (which does not depend on the season).
+ * True when the role has something to show: people in the selected season, or a team teaser (which always shows,
+ * with or without a group image, and does not depend on the season).
  */
 const hasContent = (
   role: RoleEntry,
@@ -209,11 +181,17 @@ const hasContent = (
   if (visited.has(role.id)) {
     return false;
   }
-  if (getDisplay(role) === "group_image" && hasImageInSubtree(role, ctx)) {
+  if (getDisplay(role) === "group_image") {
     return true;
   }
-  if (collectEntries(role, ctx, true).length) {
+  if (collectEntries(role, ctx, false).length) {
     return true;
+  }
+
+  // A forced portrait grid or cast table never shows sub-roles of its own, so they give it no content.
+  const display = getDisplay(role);
+  if (display === "portraits" || display === "by_cast") {
+    return false;
   }
   const path = new Set(visited).add(role.id);
 

@@ -236,20 +236,88 @@ describe("buildRoleLayout", () => {
     ]);
   });
 
-  it("drops a group_image team without portraits and without any group image", () => {
+  it("shows a group_image team without group image and without portraits as teaser", () => {
     const layout = buildRoleLayout(
       1,
       roles([
-        role({ id: 1, child_ids: [2] }),
+        role({ id: 1, child_ids: [2, 3] }),
+        // Backstage: nothing below it has an image or portraits.
         role({ id: 2, display: "group_image", child_ids: [21] }),
         role({ id: 21, display: "group_image" }),
+        role({ id: 3, display: "group_image", main_image: [] as never }),
       ]),
       {},
       {},
       undefined
     );
 
-    expect(layout?.sections).toEqual([]);
+    expect(layout?.sections.map((s) => [s.role.id, s.kind])).toEqual([
+      [2, "teaser"],
+      [3, "teaser"],
+    ]);
+  });
+
+  it("shows teasers of a page root without group images, in every season", () => {
+    const tree = roles([
+      role({ id: 2, display: "group_image", child_ids: [21, 22] }),
+      role({ id: 21, display: "group_image" }),
+      role({
+        id: 22,
+        display: "group_image",
+        participants: [part([1], undefined, { season_ids: [7] })],
+      }),
+    ]);
+
+    for (const season of [undefined, 7, 8]) {
+      const layout = buildRoleLayout(2, tree, ALL_PORTRAITS, {}, season);
+      expect(layout?.sections.map((s) => [s.role.id, s.kind])).toEqual([
+        [21, "teaser"],
+        [22, "teaser"],
+      ]);
+    }
+  });
+
+  it("does not show a hidden team or the teams below it", () => {
+    const layout = buildRoleLayout(
+      1,
+      roles([
+        role({ id: 1, child_ids: [2, 3] }),
+        role({ id: 2, display: "hidden", child_ids: [21] }),
+        role({ id: 21, display: "group_image" }),
+        role({ id: 3, display: "group_image" }),
+      ]),
+      {},
+      {},
+      undefined
+    );
+
+    expect(layout?.sections.map((s) => s.role.id)).toEqual([3]);
+  });
+
+  it("a forced portraits or by_cast role still shows no team below it as teaser", () => {
+    for (const display of ["portraits", "by_cast"]) {
+      const layout = buildRoleLayout(
+        1,
+        roles([
+          role({ id: 1, child_ids: [2] }),
+          role({
+            id: 2,
+            display,
+            child_ids: [3],
+            participants: [part([1], [21])],
+          }),
+          role({ id: 3, display: "group_image" }),
+        ]),
+        ALL_PORTRAITS,
+        ALL_CASTS,
+        undefined
+      );
+
+      const forced = layout!.sections[0];
+      expect(forced.role.id).toBe(2);
+      expect(forced.kind).not.toBe("teaser");
+      expect(forced.children).toEqual([]);
+    }
   });
 
   it("keeps a group image team in a season where it has no portraits", () => {
@@ -349,6 +417,62 @@ describe("buildRoleLayout", () => {
     expect(onlyHidden?.sections).toEqual([]);
   });
 
+  it("a forced role with only teams without people below it is dropped", () => {
+    for (const display of ["portraits", "by_cast"]) {
+      const layout = buildRoleLayout(
+        1,
+        roles([
+          role({ id: 1, child_ids: [2, 4] }),
+          role({ id: 2, display, child_ids: [3] }),
+          role({ id: 3, display: "group_image" }),
+          role({ id: 4, participants: [part([1], [21])] }),
+        ]),
+        ALL_PORTRAITS,
+        ALL_CASTS,
+        undefined
+      );
+
+      expect(layout?.sections.map((s) => s.role.id)).toEqual([4]);
+    }
+  });
+
+  it("a forced role with people only in a team below it is dropped", () => {
+    for (const display of ["portraits", "by_cast"]) {
+      const layout = buildRoleLayout(
+        1,
+        roles([
+          role({ id: 1, child_ids: [2, 4] }),
+          role({ id: 2, display, child_ids: [3] }),
+          role({ id: 3, display: "group_image", participants: [part([1])] }),
+          role({ id: 4, participants: [part([2], [21])] }),
+        ]),
+        ALL_PORTRAITS,
+        ALL_CASTS,
+        undefined
+      );
+
+      expect(layout?.sections.map((s) => s.role.id)).toEqual([4]);
+    }
+  });
+
+  it("an automatic role whose only content is such a forced role is dropped too", () => {
+    const layout = buildRoleLayout(
+      1,
+      roles([
+        role({ id: 1, child_ids: [2, 5] }),
+        role({ id: 2, child_ids: [3] }),
+        role({ id: 3, display: "portraits", child_ids: [4] }),
+        role({ id: 4, display: "group_image" }),
+        role({ id: 5, participants: [part([1], [21])] }),
+      ]),
+      ALL_PORTRAITS,
+      ALL_CASTS,
+      undefined
+    );
+
+    expect(layout?.sections.map((s) => s.role.id)).toEqual([5]);
+  });
+
   it("forced portraits ignores casts", () => {
     const layout = buildRoleLayout(
       1,
@@ -412,7 +536,7 @@ describe("buildRoleLayout", () => {
     }
   });
 
-  it("season filter drops sections without portraits in that season", () => {
+  it("season filter drops sections without portraits in that season but keeps teasers", () => {
     const tree = roles([
       role({ id: 1, child_ids: [2, 3, 4] }),
       role({
@@ -431,7 +555,11 @@ describe("buildRoleLayout", () => {
     ]);
 
     const first = buildRoleLayout(1, tree, ALL_PORTRAITS, ALL_CASTS, 100);
-    expect(ids(first!.sections.map((s) => s.role))).toEqual([2]);
+    // The teaser does not depend on the season.
+    expect(first!.sections.map((s) => [s.role.id, s.kind])).toEqual([
+      [2, "cast_columns"],
+      [4, "teaser"],
+    ]);
 
     const second = buildRoleLayout(1, tree, ALL_PORTRAITS, ALL_CASTS, 200);
     expect(second!.sections.map((s) => [s.role.id, s.kind])).toEqual([
@@ -440,7 +568,9 @@ describe("buildRoleLayout", () => {
     ]);
 
     const none = buildRoleLayout(1, tree, ALL_PORTRAITS, ALL_CASTS, 300);
-    expect(none?.sections).toEqual([]);
+    expect(none?.sections.map((s) => [s.role.id, s.kind])).toEqual([
+      [4, "teaser"],
+    ]);
   });
 
   it("portraits without cast appear in every cast column", () => {

@@ -154,6 +154,8 @@ export const NextPerformanceCard: FC<NextPerformanceCardProps> = ({
       href={ticketUrl}
       target="_blank"
       rel="noopener noreferrer"
+      // The address of a ticket shop can name a project that is not released yet; Matomo hears only of public ones.
+      className={performance.is_public === true ? undefined : "matomo_ignore"}
       endIcon={<OpenInNewIcon aria-hidden="true" />}
       data-testid="next-performance-tickets"
     >

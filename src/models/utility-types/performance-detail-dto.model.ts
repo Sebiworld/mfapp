@@ -57,5 +57,10 @@ export interface PerformanceDetailDto {
   location: PerformanceLocationDto | null;
   roles: PerformanceRolesDto;
   seo?: SeoDto;
+  /**
+   * Whether a guest may see the performance now (project published and released, no password). Missing (an
+   * answer of an older backend) counts as not public.
+   */
+  is_public?: boolean;
   hash: string;
 }

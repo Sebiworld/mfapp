@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { THEME_ID, ThemeProvider } from "@mui/material/styles";
@@ -6,8 +6,11 @@ import { mfTheme } from "@styles/theme/mfTheme";
 import { AxiosError, AxiosResponse } from "axios";
 import { ContentForm } from "../ContentForm";
 import { pageApi } from "@api/axios/pageApi";
+import { toast } from "react-toastify";
 import { ContentBlockFormDto } from "@models/content/content-block-form-dto.model";
 import { FormValidationResponseDto } from "@models/utility-types/form-validation-response-dto.model";
+import { useGlobalStore } from "@src/store/global.store";
+import { PageDtoVariant } from "@models/page/page-dto-variant.model";
 
 vi.mock("@api/axios/pageApi", () => ({
   pageApi: { submitPageForm: vi.fn() },
@@ -59,6 +62,23 @@ const renderForm = () =>
     </ThemeProvider>
   );
 
+/**
+ * Stores the answer of the page the form sits on.
+ * @param isPublic `is_public` of the answer; `undefined` leaves the field out.
+ */
+const storeFormPage = (isPublic: boolean | undefined): void => {
+  useGlobalStore.setState((state) => {
+    state.pages["/kontakt"] = {
+      id: 1,
+      name: "kontakt",
+      locked: false,
+      template: { name: "basic_page" },
+      ...(isPublic === undefined ? {} : { is_public: isPublic }),
+    } as unknown as PageDtoVariant; // only the fields the form reads
+    return state;
+  });
+};
+
 const fillAndSubmit = (container: HTMLElement) => {
   const input = container.querySelector('input[name="firstname"]');
   fireEvent.change(input as HTMLInputElement, { target: { value: "Anna" } });
@@ -66,6 +86,11 @@ const fillAndSubmit = (container: HTMLElement) => {
 };
 
 describe("ContentForm", () => {
+  beforeEach(() => {
+    trackEvent.mockReset();
+    storeFormPage(true);
+  });
+
   it("builds the root classes from depth and block classes", () => {
     const { container } = renderForm();
 
@@ -102,6 +127,46 @@ describe("ContentForm", () => {
       expect.objectContaining({ firstname: "Anna" })
     );
     expect(trackEvent).toHaveBeenCalledWith("form", "submit", "success", 7);
+  });
+
+  describe("tracking on pages the public may not see", () => {
+    it.each([
+      ["not public", false],
+      ["without the public flag", undefined],
+    ])(
+      "does not track a successful submission on a page %s",
+      async (_label, isPublic) => {
+        storeFormPage(isPublic);
+        vi.mocked(pageApi.submitPageForm).mockResolvedValue(
+          response({ success: { finished: "Thanks" }, request_id: 7 })
+        );
+        const { container } = renderForm();
+
+        fillAndSubmit(container);
+
+        expect(await screen.findByText("Thanks")).toBeInTheDocument();
+        expect(trackEvent).not.toHaveBeenCalled();
+      }
+    );
+
+    it("tracks a failed submission only on a public page", async () => {
+      vi.mocked(pageApi.submitPageForm).mockRejectedValue(new Error("down"));
+      const first = renderForm();
+      fillAndSubmit(first.container);
+      await waitFor(() =>
+        expect(trackEvent).toHaveBeenCalledWith("form", "submit", "error")
+      );
+      first.unmount();
+
+      trackEvent.mockReset();
+      vi.mocked(toast.error).mockClear();
+      storeFormPage(false);
+      const second = renderForm();
+      fillAndSubmit(second.container);
+      await waitFor(() => expect(toast.error).toHaveBeenCalled());
+
+      expect(trackEvent).not.toHaveBeenCalled();
+    });
   });
 
   it("shows server-side error messages", async () => {

@@ -26,6 +26,17 @@ const setPartInitialized = (key: string) =>
     return state;
   });
 
+/**
+ * Records whether the stored login could not be checked because the backend was not reachable.
+ * @param value `true` keeps the stored login's data hidden (see `AuthGate`).
+ */
+const setStoredLoginUnreachable = (value: boolean): void => {
+  useGlobalStore.setState((state) => {
+    state.storedLoginUnreachable = value;
+    return state;
+  });
+};
+
 const setDidReceiveWelcomeMessage = (value: boolean) => {
   useGlobalStore.setState((state) => {
     state.didReceiveWelcomeMessage = value;
@@ -46,15 +57,16 @@ const setAreCookiesAllowed = (value: boolean | null) => {
  * @param includeAuth `false` keeps tokens and user (login, where they already belong to the new session).
  */
 const resetApp = (includeAuth?: boolean): void => {
-  if (includeAuth !== false) {
-    authStoreActions.resetSlice();
-    pageUnlocksStoreActions.removeSignedInPageUnlocks();
-  }
-
   configurationStoreActions.resetSlice();
   pagesStoreActions.resetSlice();
   projectsStoreActions.resetSlice();
   projectRolesStoreActions.resetSlice();
+
+  // Last, so a view waiting for the stored login to be checked (`AuthGate`) never opens on data still in the store.
+  if (includeAuth !== false) {
+    authStoreActions.resetSlice();
+    pageUnlocksStoreActions.removeSignedInPageUnlocks();
+  }
 
   useGlobalStore.setState((state) => {
     state.sessionVersion = (state.sessionVersion ?? 0) + 1;
@@ -65,6 +77,7 @@ const resetApp = (includeAuth?: boolean): void => {
 export const initializationStoreActions = {
   registerUninitializedPart,
   setPartInitialized,
+  setStoredLoginUnreachable,
   setDidReceiveWelcomeMessage,
   setAreCookiesAllowed,
   resetApp,

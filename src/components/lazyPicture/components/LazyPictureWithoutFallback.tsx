@@ -1,11 +1,5 @@
 import { ImageDto } from "@models/image-dto.model";
-import {
-  ComponentPropsWithoutRef,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import { ComponentPropsWithoutRef, useMemo, useState } from "react";
 import { Box } from "@mui/material";
 import React from "react";
 import { getMimetypeForExtension } from "@utils/functions/mimetype/getMimetypeForExtension";
@@ -17,7 +11,7 @@ import { LazyPictureSecureWithoutFallback } from "./LazyPictureSecureWithoutFall
 import { getImageFileUrl } from "../getImageFileUrl";
 import { capImageSize } from "../capImageSize";
 import { usePageUnlockKey } from "@src/context/pageUnlock/PageUnlockContext";
-import { useReducedMotion } from "@utils/hooks/useReducedMotion";
+import { useImageFade } from "../useImageFade";
 
 export interface LazyPictureSize {
   media?: string;
@@ -38,15 +32,6 @@ export interface LazyPictureWithoutFallbackProps {
   className?: string;
   children?: React.ReactNode;
 }
-
-/** Fade of a lazy image: `fading` hides it until it has loaded, `loaded` fades it in. */
-type ImageFade = "none" | "fading" | "loaded";
-
-const FADE_CLASSES: Record<ImageFade, string | undefined> = {
-  none: undefined,
-  fading: "is-fading-in",
-  loaded: "is-loaded",
-};
 
 /**
  * Picture with WebP and original sources per size, loading lazily unless the caller overrides `loading`. A lazy image
@@ -74,9 +59,6 @@ export const LazyPictureWithoutFallback: React.FC<
 }) => {
   const [hasError, setHasError] = useState(false);
   const unlockKey = usePageUnlockKey();
-  const isReducedMotion = useReducedMotion();
-  const imageRef = useRef<HTMLImageElement>(null);
-  const [fade, setFade] = useState<ImageFade>("none");
 
   const {
     onLoad: onImageLoad,
@@ -84,23 +66,12 @@ export const LazyPictureWithoutFallback: React.FC<
     className: imageClassName,
     ...otherImageProps
   } = imageProps ?? {};
-  const fadesIn =
-    (imageProps?.loading ?? "lazy") === "lazy" && !isReducedMotion;
-
-  // Before the first paint: an image hidden only after it was painted would flicker. Images already in view stay
-  // visible: a fade would delay what the visitor is waiting for.
-  useLayoutEffect(() => {
-    const element = imageRef.current;
-
-    if (
-      fadesIn &&
-      element &&
-      !element.complete &&
-      element.getBoundingClientRect().top >= window.innerHeight
-    ) {
-      setFade("fading");
-    }
-  }, [fadesIn]);
+  const {
+    ref: imageRef,
+    fadeClassName,
+    onLoad: onFadeLoad,
+    onError: onFadeError,
+  } = useImageFade((imageProps?.loading ?? "lazy") === "lazy");
 
   const sources = useMemo(() => {
     if (
@@ -206,18 +177,16 @@ export const LazyPictureWithoutFallback: React.FC<
         {...otherImageProps}
         ref={imageRef}
         className={
-          [imageClassName, FADE_CLASSES[fade]].filter(Boolean).join(" ") ||
-          undefined
+          [imageClassName, fadeClassName].filter(Boolean).join(" ") || undefined
         }
         onLoad={(event) => {
           setHasError(false);
-          setFade((current) => (current === "fading" ? "loaded" : current));
+          onFadeLoad(event);
           onImageLoad?.(event);
         }}
         onError={(event) => {
           setHasError(true);
-          // A broken image shows its alternative text instead of staying hidden.
-          setFade("none");
+          onFadeError(event);
           onImageError?.(event);
         }}
       />

@@ -1,4 +1,4 @@
-import { ToastContainer } from "react-toastify";
+import { toast, ToastContainer } from "react-toastify";
 
 import { Header } from "./header/Header";
 import { Footer } from "./footer/Footer";
@@ -9,8 +9,10 @@ import { Box } from "@mui/material";
 import { Outlet } from "react-router";
 import { selectSessionVersion } from "@src/store/initialization/initialization.selectors";
 import { TranslucentHeaderContext } from "./header/useTranslucentHeader";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useToastTransition } from "./toastTransition";
+import { takePendingToast } from "@utils/functions/reloadApp";
+import { isSplashGone, subscribeSplashGone } from "./splashScreen/splashSignal";
 
 /**
  * App shell with header, page content and footer.
@@ -33,6 +35,25 @@ export const Layout = () => {
     }),
     [isHeaderTranslucent]
   );
+
+  // A notice left before the tab reloaded (e.g. after a logout). Shown once the splash is gone: under the splash it
+  // would pass unseen, and by then the toast container below has settled.
+  useEffect(() => {
+    const showPendingToast = (): void => {
+      const pendingToast = takePendingToast();
+
+      if (pendingToast) {
+        toast[pendingToast.type](pendingToast.message);
+      }
+    };
+
+    if (isSplashGone()) {
+      showPendingToast();
+      return;
+    }
+
+    return subscribeSplashGone(showPendingToast);
+  }, []);
 
   return (
     <TranslucentHeaderContext.Provider value={translucentHeader}>

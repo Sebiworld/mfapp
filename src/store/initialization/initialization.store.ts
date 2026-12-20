@@ -8,6 +8,11 @@ export interface InitializationSlice {
    * previous session start over when it changes. Not persisted: a new visit starts without old views.
    */
   sessionVersion: number;
+  /**
+   * `true` while a stored login could not be checked because the backend was not reachable. Its data stays hidden
+   * and stored until a later check succeeds. Not persisted.
+   */
+  storedLoginUnreachable: boolean;
   didReceiveWelcomeMessage?: boolean;
   areCookiesAllowed: boolean | null;
 }
@@ -27,6 +32,7 @@ export const createInitializationSlice: StateCreator<
     app: false
   },
   sessionVersion: 0,
+  storedLoginUnreachable: false,
 
   didReceiveWelcomeMessage: false,
   areCookiesAllowed: null,

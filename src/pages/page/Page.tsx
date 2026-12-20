@@ -15,6 +15,7 @@ import {
 import { SeoHeaders } from "@components/SeoHeaders";
 import { Breadcrumbs } from "@components/breadcrumbs/Breadcrumbs";
 import { useAppContext } from "@src/context/appContext/useAppContext";
+import { usePublicContentLinkTracking } from "@src/context/appContext/linkTracking";
 import { usePagesApi } from "@api/hooks/usePagesApi";
 import {
   findProjectOfPath,
@@ -39,10 +40,12 @@ export const Page = () => {
 
   // Every path change starts a new request; only the response to the newest request is kept, so a slower
   // earlier one (also for the same path, e.g. A -> B -> A) can neither end loading nor overwrite the result.
-  // `hadPage` tells whether a stored copy of the page could be shown while the request runs.
+  // `hadPage` tells whether a stored copy of the page could be shown while the request runs. `visit` stays the same
+  // while the same path is requested again (`reloadPage`), so such a request is not counted as a new page view.
   const [request, setRequest] = useState({
     path: currentPath,
     id: 0,
+    visit: 0,
     hadPage: isShowableStoredPage(page),
   });
 
@@ -50,6 +53,7 @@ export const Page = () => {
     setRequest({
       path: currentPath,
       id: request.id + 1,
+      visit: request.id + 1,
       hadPage: isShowableStoredPage(page),
     });
   }
@@ -166,22 +170,24 @@ export const Page = () => {
     }
   }, [location, isLoading]);
 
-  const appContext = useAppContext();
+  const matomo = useAppContext().matomoInstance;
+  const visit = request.visit;
+  const trackedVisit = useRef<number | null>(null);
+  // Only the answer of this visit counts: a stored copy may be outdated, and a page without the field (older
+  // backend or store) is not known to be public. Tracking sends URL and title to the tracker.
+  const isPublicAnswer =
+    !isLoading && !isError(loadResponse) && page?.is_public === true;
 
   useEffect(() => {
-    if (!page?.id) {
+    if (!matomo || !isPublicAnswer || trackedVisit.current === visit) {
       return;
     }
 
-    const matomo = appContext.matomoInstance;
-    if (!matomo) {
-      return;
-    }
-
+    trackedVisit.current = visit;
     matomo.trackPageView();
+  }, [isPublicAnswer, matomo, visit]);
 
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [page?.id]);
+  usePublicContentLinkTracking(isPublicAnswer);
 
   // Until the first content is complete, nothing of the page is shown (it may already be in the store).
   const isAwaitingContent = isLoading && !hadPage;

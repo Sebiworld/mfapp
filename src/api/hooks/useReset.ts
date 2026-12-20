@@ -1,12 +1,9 @@
-import { initializationStoreActions } from "@src/store/initialization/initialization.actions";
-
 import { useCallback } from "react";
 import { useConfigurationApi } from "./useConfigurationApi";
 import { usePagesApi } from "./usePagesApi";
 import { useProjectsApi } from "./useProjectsApi";
 import { useProjectRolesApi } from "./useProjectRolesApi";
-import { clearNextPerformancesPrefetch } from "@api/prefetch/nextPerformancesPrefetch";
-import { clearProjectDetailsPrefetch } from "@api/prefetch/projectDetailsPrefetch";
+import { discardSessionData } from "@api/session/accountSession";
 
 interface UseResetOutput {
   reset: (includeAuth?: boolean) => Promise<void>;
@@ -39,12 +36,7 @@ export const useReset = (): UseResetOutput => {
    */
   const reset = useCallback(
     async (includeAuth?: boolean) => {
-      // The shared requests were sent with the previous session's credentials.
-      clearNextPerformancesPrefetch();
-      clearProjectDetailsPrefetch();
-
-      // Reset everything:
-      initializationStoreActions.resetApp(includeAuth);
+      discardSessionData(includeAuth);
 
       // Re-initialize:
       await reinitialize();

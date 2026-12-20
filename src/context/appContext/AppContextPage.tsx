@@ -7,6 +7,7 @@ import { useAppContext } from "./useAppContext";
 import { Button, Link, Snackbar, Typography } from "@mui/material";
 import { initializationStoreActions } from "@src/store/initialization/initialization.actions";
 import { Link as RouterLink } from "react-router";
+import { installLinkTracking } from "./linkTracking";
 
 interface AppContextPageProps {
   children?: ReactNode;
@@ -30,9 +31,16 @@ export const AppContextPage: FC<AppContextPageProps> = ({ children }) => {
       host: trackingUrl,
       siteId: siteId,
       requireCookieConsent: true,
+      // The pages decide what is tracked: the first view could be a page that is not public.
+      trackInitialView: false,
+      // Matomo cannot switch its link tracking off again; links are reported from public content only.
+      enableLinkTracking: false,
     });
+    const removeLinkTracking = installLinkTracking(matomo);
 
     appDispatchContext({ type: "SET_MATOMO_INSTANCE", payload: matomo });
+
+    return removeLinkTracking;
   }, [appDispatchContext]);
 
   const isMatomoInitialized = !!appContext.matomoInstance;

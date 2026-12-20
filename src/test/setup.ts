@@ -1,13 +1,17 @@
 import "@testing-library/jest-dom/vitest";
 import { afterAll, afterEach, beforeAll } from "vitest";
 import { cleanup } from "@testing-library/react";
+import { resetTabSession } from "@src/store/tabSession/tabSession";
 
 // Runs after every test so a persisted store write in one test (zustand's
 // `persist` middleware writes the "mfStore" key on every state change) never
 // leaks into the next test via jsdom's shared localStorage.
+// The tab session follows the cleared storage, otherwise the next test's writes would be refused.
 afterEach(() => {
   cleanup();
   localStorage.clear();
+  sessionStorage.clear();
+  resetTabSession();
 });
 
 // lightGallery starts timers of its own (50 ms after the setup, and until a closed lightbox is removed) that use

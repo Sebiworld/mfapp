@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { useGlobalStore } from "../../global.store";
+import { getOwnTabSession } from "../../tabSession/tabSession";
 import { pageUnlocksStoreActions } from "../pageUnlocks.actions";
 import { selectPageUnlockKey } from "../pageUnlocks.selectors";
 import { pagesStoreActions } from "../../pages/pages.actions";
@@ -44,6 +45,8 @@ describe("pageUnlocks store", () => {
             "/alt/": buildPage({ id: 3, url: "/alt/" }),
             "/neu/": buildPage({ id: 4, url: "/neu/", locked: false }),
           },
+          // Written in this tab's session: a state of another session is not taken over at all.
+          tabSession: getOwnTabSession(),
         },
         version: 0,
       })

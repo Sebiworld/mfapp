@@ -4,6 +4,7 @@ import "dayjs/locale/de";
 import { ThemeProvider, THEME_ID } from "@mui/material/styles";
 
 import { Layout } from "@core/Layout";
+import { AuthGate } from "@core/AuthGate";
 import { SplashScreen } from "@core/splashScreen/SplashScreen";
 import { markSplashGone } from "@core/splashScreen/splashSignal";
 import { useSplashHold } from "@core/splashScreen/useSplashHold";
@@ -14,6 +15,7 @@ import { useGlobalStore } from "./store/global.store";
 import { selectIsInitialized } from "./store/initialization/initialization.selectors";
 import { useHandleRegistrationConfirm } from "@utils/hooks/useHandleRegistrationConfirm";
 import { useReloadOnNewVersion } from "@utils/hooks/useReloadOnNewVersion";
+import { useStorageBlockedReset } from "@api/hooks/useStorageBlockedReset";
 import { mfTheme } from "@styles/theme/mfTheme";
 import { CssBaseline, Typography } from "@mui/material";
 
@@ -27,6 +29,7 @@ export const App = () => {
   const isInitialized = useGlobalStore(selectIsInitialized);
   useHandleRegistrationConfirm();
   useReloadOnNewVersion();
+  useStorageBlockedReset();
   useTrackNavigation();
 
   const isMaintenanceModeActive = useGlobalStore(selectIsMaintenanceModeActive);
@@ -44,7 +47,11 @@ export const App = () => {
           <ScrollRestoration />
           <AppContextPage />
 
-          {!isMaintenanceModeActive && <Layout />}
+          {!isMaintenanceModeActive && (
+            <AuthGate>
+              <Layout />
+            </AuthGate>
+          )}
 
           <SplashScreen visible={isSplashHeld} onExited={markSplashGone} />
 

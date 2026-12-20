@@ -23,6 +23,7 @@ import CheckIcon from "@mui/icons-material/Check";
 import { SectionFormDto } from "@models/section/section-form.model";
 import { useMotionSafeReward } from "@utils/hooks/useMotionSafeReward";
 import { useGlobalStore } from "@src/store/global.store";
+import { selectPage } from "@src/store/pages/pages.selectors";
 import { useLocation } from "react-router";
 import { selectProjects } from "@src/store/projects/projects.selectors";
 import { useAppContext } from "@src/context/appContext/useAppContext";
@@ -72,7 +73,11 @@ export const ContentForm: React.FC<ContentTextProps> = ({ block }) => {
   const blockId = block?.id;
   const blockClasses = block?.classes;
   const formFields = block?.form?.fields;
-  const matomoInstance = appContext?.matomoInstance;
+  // Events carry the address of the page; like page views they are sent only from pages the public may see.
+  const isPublicPage = useGlobalStore(
+    (state) => selectPage(currentPath)(state)?.is_public === true
+  );
+  const matomoInstance = isPublicPage ? appContext?.matomoInstance : null;
 
   const blockDepth = useMemo(() => {
     if ((block as ContentBlockFormDto)?.depth !== undefined) {

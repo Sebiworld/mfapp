@@ -15,6 +15,11 @@ export interface NextPerformanceItemDto {
   event: { id: number; title: string };
   project: { id: number; title: string; url: string };
   casts: CastDto[];
+  /**
+   * `true` when a guest may see the performance. Missing (older backend) counts as not public: then the summary may
+   * belong to a project that is not released yet.
+   */
+  is_public?: boolean;
 }
 
 /**

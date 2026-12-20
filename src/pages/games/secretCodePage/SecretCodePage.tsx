@@ -15,20 +15,29 @@ import { useGlobalStore } from "@src/store/global.store";
 import { selectProjects } from "@src/store/projects/projects.selectors";
 import { isValidObject } from "@utils/functions/isValidObject";
 import { useAppContext } from "@src/context/appContext/useAppContext";
+import { usePublicContentLinkTracking } from "@src/context/appContext/linkTracking";
+
+/** Path and title the page is tracked with. The tracker would otherwise take the title still set by the page before. */
+const TRACKED_PATH = "/secret-code";
+const TRACKED_TITLE = "Geheimer Code";
 
 export const SecretCodePage = () => {
-  const appContext = useAppContext();
+  const matomo = useAppContext().matomoInstance;
+  const isTracked = useRef(false);
 
   useEffect(() => {
-    const matomo = appContext.matomoInstance;
-    if (!matomo) {
+    if (!matomo || isTracked.current) {
       return;
     }
 
-    matomo.trackPageView();
+    isTracked.current = true;
+    matomo.trackPageView(`${window.location.origin}${TRACKED_PATH}`, {
+      documentTitle: TRACKED_TITLE,
+    });
+  }, [matomo]);
 
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  // A fixed page of the app without content of any project, so its links may be reported like those of a public page.
+  usePublicContentLinkTracking(true);
 
   const loadedProjects = useGlobalStore(selectProjects);
   const projectColors = useMemo(() => {

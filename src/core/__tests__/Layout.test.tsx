@@ -247,10 +247,19 @@ const storeSessionOfAccountA = async (): Promise<void> => {
   }));
 };
 
+// jsdom cannot reload; the tests see the call and go on with the tab as it is.
+const reload = vi.fn();
+const originalLocation = window.location;
+
 describe("Layout: session changes", () => {
   const originalAdapter = axiosInstance.defaults.adapter;
 
   beforeEach(() => {
+    reload.mockClear();
+    Object.defineProperty(window, "location", {
+      configurable: true,
+      value: { ...originalLocation, reload },
+    });
     requests = [];
     holdPageOfA = null;
     holdAuthOfA = null;
@@ -275,6 +284,10 @@ describe("Layout: session changes", () => {
     releaseAuthOfA();
     vi.restoreAllMocks();
     axiosInstance.defaults.adapter = originalAdapter;
+    Object.defineProperty(window, "location", {
+      configurable: true,
+      value: originalLocation,
+    });
   });
 
   it("keeps header and page when the first visit learns the guest user", async () => {
@@ -303,6 +316,8 @@ describe("Layout: session changes", () => {
       await result.current.logout();
     });
 
+    // The real tab reloads now; without the reload nothing of A may be left either.
+    expect(reload).toHaveBeenCalledTimes(1);
     await screen.findByText("Bitte anmelden");
     expect(screen.queryByText(/member-a/)).toBeNull();
     expect(screen.getByTestId("header")).toHaveTextContent("header:guest");
@@ -523,7 +538,7 @@ describe("Layout: session changes", () => {
       expect(countOf("GET", "/tpage/intern/")).toBe(1);
     });
 
-    it("logs a guest in with one new session and one round of start requests", async () => {
+    it("logs a guest in with one new session and a reload instead of a second round of start requests", async () => {
       renderLayout("/intern/", true);
       await screen.findByText("Bitte anmelden");
       await settle();
@@ -542,19 +557,21 @@ describe("Layout: session changes", () => {
 
       expect(loggedIn).toBe(true);
       expect(resetApp).toHaveBeenCalledTimes(1);
+      expect(reload).toHaveBeenCalledTimes(1);
       expect(mounts.header).toBe(2);
       expect(screen.getByTestId("header")).toHaveTextContent("header:member-b");
 
+      // The reloaded tab starts the app as the new account; before the reload only the shown page is requested.
       const afterLogin = requests.slice(before);
       const count = (method: string, url: string): number =>
         afterLogin.filter(
           (request) => request.method === method && request.url === url
         ).length;
-      expect(count("GET", "/configuration")).toBe(1);
-      expect(count("GET", "/projects")).toBe(1);
+      expect(count("GET", "/configuration")).toBe(0);
+      expect(count("GET", "/projects")).toBe(0);
       expect(count("GET", "/tpage/intern/")).toBe(1);
-      // One user request inside the renewal, one after the login's reset.
-      expect(count("GET", "/auth")).toBe(2);
+      // The user request inside the renewal.
+      expect(count("GET", "/auth")).toBe(1);
     });
   });
 });

@@ -8,8 +8,9 @@ import {
   vi,
 } from "vitest";
 import userEvent from "@testing-library/user-event";
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { act, render, screen, waitFor, within } from "@testing-library/react";
 import { createMemoryRouter, RouterProvider } from "react-router";
+import { isShownContentPublic } from "@src/context/appContext/linkTracking";
 import { THEME_ID, ThemeProvider } from "@mui/material/styles";
 import { mfTheme } from "@styles/theme/mfTheme";
 import { PerformanceDetailDto } from "@models/utility-types/performance-detail-dto.model";
@@ -21,6 +22,7 @@ import { CatchAllPage } from "@src/routing/CatchAllPage";
 import { performancePageStyles } from "../performancePage.styles";
 import { nextPerformanceCardStyles } from "@components/nextPerformanceCard/nextPerformanceCard.styles";
 import { clearProjectDetailsPrefetch } from "@api/prefetch/projectDetailsPrefetch";
+import { getOwnTabSession } from "@src/store/tabSession/tabSession";
 import "@utils/i18n/i18n";
 
 // Runs before the imports so all date formatters are created under a non-Berlin process zone.
@@ -36,8 +38,9 @@ const loadProjectDetails = vi.fn();
 vi.mock("@api/hooks/useProjectsApi", () => ({
   useProjectsApi: () => ({ loadProjectDetails }),
 }));
+const trackPageView = vi.fn();
 vi.mock("@src/context/appContext/useAppContext", () => ({
-  useAppContext: () => ({}),
+  useAppContext: () => ({ matomoInstance: { trackPageView } }),
 }));
 vi.mock("@pages/page/Page", () => ({
   Page: () => <div data-testid="generic-page" />,
@@ -170,7 +173,7 @@ const renderPage = (path = "/projekte/annie/vorstellungen/7") => {
     { initialEntries: [path] }
   );
 
-  return render(<RouterProvider router={router} />);
+  return Object.assign(render(<RouterProvider router={router} />), { router });
 };
 
 const show = async (data: PerformanceDetailDto | Error) => {
@@ -217,6 +220,71 @@ describe("PerformancePage", () => {
     // @ts-expect-error jsdom provides no matchMedia; restore that state.
     delete window.matchMedia;
     vi.useRealTimers();
+  });
+
+  describe("tracking", () => {
+    beforeEach(() => {
+      trackPageView.mockReset();
+    });
+
+    it("tracks a performance the public may see", async () => {
+      await show(performance({ is_public: true }));
+
+      await waitFor(() => expect(trackPageView).toHaveBeenCalledTimes(1));
+      expect(isShownContentPublic()).toBe(true);
+    });
+
+    it("does not track a performance only signed-in members may see", async () => {
+      await show(performance({ is_public: false }));
+      await new Promise((resolve) => setTimeout(resolve, 50));
+
+      expect(trackPageView).not.toHaveBeenCalled();
+      expect(isShownContentPublic()).toBe(false);
+    });
+
+    it("does not track an answer without the public flag", async () => {
+      await show(performance());
+      await new Promise((resolve) => setTimeout(resolve, 50));
+
+      expect(trackPageView).not.toHaveBeenCalled();
+      expect(isShownContentPublic()).toBe(false);
+    });
+
+    it("does not count the next performance as public until its own answer says so", async () => {
+      loadPerformance.mockResolvedValueOnce(performance({ is_public: true }));
+      const { router } = renderPage();
+      await screen.findByTestId("performance-content");
+      await waitFor(() => expect(isShownContentPublic()).toBe(true));
+
+      let answer: (data: PerformanceDetailDto) => void = () => undefined;
+      loadPerformance.mockImplementationOnce(
+        () =>
+          new Promise<PerformanceDetailDto>((resolve) => {
+            answer = resolve;
+          })
+      );
+      await act(async () => {
+        await router.navigate("/projekte/annie/vorstellungen/8");
+      });
+
+      expect(loadPerformance).toHaveBeenLastCalledWith(8);
+      expect(isShownContentPublic()).toBe(false);
+
+      await act(async () => {
+        answer(
+          performance({
+            id: 8,
+            event: { id: 4, title: "Geheimvorstellung" },
+            is_public: false,
+          })
+        );
+      });
+      await waitFor(() =>
+        expect(header()).toHaveTextContent("Geheimvorstellung")
+      );
+
+      expect(isShownContentPublic()).toBe(false);
+    });
   });
 
   describe("loading", () => {
@@ -978,7 +1046,11 @@ describe("PerformancePage", () => {
       localStorage.setItem(
         "mfStore",
         JSON.stringify({
-          state: { roles: { 11: { ...oldRole, hash: "stored" } } },
+          // Written in this tab's session: a state of another session is not taken over at all.
+          state: {
+            roles: { 11: { ...oldRole, hash: "stored" } },
+            tabSession: getOwnTabSession(),
+          },
           version: 0,
         })
       );

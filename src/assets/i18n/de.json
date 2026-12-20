@@ -32,6 +32,13 @@
     }
   },
 
+  "alert": {
+    "severity": {
+      "warning": "Warnung",
+      "error": "Fehler"
+    }
+  },
+
   "error": {
     "title": "Fehler",
     "general": "Ein Fehler ist aufgetreten",
@@ -93,6 +100,12 @@
     "login-error": "Die Anmeldung ist fehlgeschlagen. [Fehlercode {{code}}]",
     "logout": "Abmelden",
     "logout-successful": "Du bist jetzt ausgeloggt.",
+    "unreachable-heading": "Keine Verbindung",
+    "unreachable-text": "Wir können deine Anmeldung gerade nicht prüfen. Sieh nach, ob du mit dem Internet verbunden bist, und versuch es dann noch einmal.",
+    "unreachable-retry": "Erneut versuchen",
+    "storage-blocked-heading": "Speichern nicht möglich",
+    "storage-blocked-text-signed-in": "Dein Browser lässt diese Website gerade keine Daten mehr speichern. Deshalb haben wir dich abgemeldet. Erlaube das Speichern von Website-Daten und melde dich dann wieder an.",
+    "storage-blocked-text": "Dein Browser lässt diese Website gerade keine Daten mehr speichern. Deine Einstellungen gelten deshalb nur, bis du die Seite schließt.",
     "logout-error": "Die Abmeldung ist fehlgeschlagen. [Fehlercode {{code}}]",
     "registration-successful": "Deine Registrierung wurde abgeschickt. Bitte halte in deinem Email-Postfach nach unserer Bestätigungs-Email Ausschau!",
     "registration-error": "Die Registrierung ist fehlgeschlagen. [Fehlercode {{code}}]",

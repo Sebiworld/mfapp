@@ -13,6 +13,7 @@ import { useGlobalStore } from "@src/store/global.store";
 import { clearNextPerformancesPrefetch } from "@api/prefetch/nextPerformancesPrefetch";
 import { NextPerformanceCard } from "../NextPerformanceCard";
 import { nextPerformanceCardStyles } from "../nextPerformanceCard.styles";
+import { getTrackedLinkType } from "@src/context/appContext/linkTracking";
 import "@utils/i18n/i18n";
 
 // Runs before the imports so all date formatters are created under a non-Berlin process zone.
@@ -619,6 +620,29 @@ describe("NextPerformanceCard", () => {
 
       expect(screen.queryByTestId("next-performance-card")).toBeNull();
     });
+
+    // The home page is public, but signed-in previewers also get performances of projects that are not released yet.
+    it.each([
+      { isPublic: true, reported: "link" },
+      { isPublic: false, reported: null },
+      { isPublic: undefined, reported: null },
+    ])(
+      "lets the ticket link be reported only for a public performance (is_public $isPublic)",
+      async ({ isPublic, reported }) => {
+        loadNextPerformances.mockImplementation(async () =>
+          serverAnswer([item({ is_public: isPublic })])
+        );
+
+        await showIn(2);
+
+        expect(
+          getTrackedLinkType(
+            screen.getByTestId("next-performance-tickets") as HTMLAnchorElement,
+            window.location.hostname
+          )
+        ).toBe(reported);
+      }
+    );
   });
 
   it("runs the filmstrip as a band with a hidden copy that closes the loop", async () => {

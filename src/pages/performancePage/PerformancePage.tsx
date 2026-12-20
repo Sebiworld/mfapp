@@ -1,4 +1,4 @@
-import { FC, Fragment, useEffect, useMemo, useState } from "react";
+import { FC, Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, Link } from "react-router";
 import { useTranslation } from "react-i18next";
 import { Box, Button, Chip, Paper, Typography } from "@mui/material";
@@ -13,7 +13,6 @@ import {
 } from "@components/performanceFilmstrip/functions/collectFilmstripItems";
 import { LoadingOverlay } from "@components/loadingOverlay/LoadingOverlay";
 import { usePerformancesApi } from "@api/hooks/usePerformancesApi";
-import { useAppContext } from "@src/context/appContext/useAppContext";
 import { PageDto } from "@models/page/page-dto.model";
 import { ErrorResponseDto } from "@models/error-response-dto.model";
 import { PerformanceDetailDto } from "@models/utility-types/performance-detail-dto.model";
@@ -40,6 +39,8 @@ import {
 } from "@api/hooks/usePrefetchProjectData";
 import { useGlobalStore } from "@src/store/global.store";
 import { selectProjects } from "@src/store/projects/projects.selectors";
+import { useAppContext } from "@src/context/appContext/useAppContext";
+import { usePublicContentLinkTracking } from "@src/context/appContext/linkTracking";
 
 const CLOCK_INTERVAL_MS = 30_000;
 
@@ -107,7 +108,6 @@ const PerformanceView: FC<PerformanceViewProps> = ({ performanceId }) => {
   const location = useLocation();
   const { loadPerformance } = usePerformancesApi();
   const prefetchProjectData = usePrefetchProjectData();
-  const appContext = useAppContext();
 
   const [result, setResult] = useState<LoadResult | null>(null);
   const [now, setNow] = useState(() => Date.now());
@@ -160,15 +160,22 @@ const PerformanceView: FC<PerformanceViewProps> = ({ performanceId }) => {
   const response = isLoading ? null : result.response;
   const performance = response && !isError(response) ? response : null;
 
+  // Only what a guest may see is tracked: the address and title of a performance of a project that is not public
+  // yet must not reach the tracker. An answer without the flag counts as not public.
+  const matomo = useAppContext().matomoInstance;
+  const trackedResult = useRef<LoadResult | null>(null);
+  const isPublicResult = performance?.is_public === true;
+
   useEffect(() => {
-    if (!performance?.id) {
+    if (!matomo || !isPublicResult || trackedResult.current === result) {
       return;
     }
 
-    appContext.matomoInstance?.trackPageView();
+    trackedResult.current = result;
+    matomo.trackPageView();
+  }, [isPublicResult, matomo, result]);
 
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [performance?.id]);
+  usePublicContentLinkTracking(isPublicResult);
 
   const title = performance?.title || performance?.event?.title || "";
 

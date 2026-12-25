@@ -1,5 +1,17 @@
 import { SxProps, Theme } from "@mui/material";
 
+/** Shape of the buttons in the footer: high enough for a finger and no wider than needed. */
+const footerButtonShape = {
+  minHeight: "44px",
+  paddingInline: "8px",
+  fontSize: "0.9375rem",
+  transition: `background-color 160ms ease, transform 160ms cubic-bezier(0.23, 1, 0.32, 1)`,
+
+  "&:active": {
+    transform: "scale(0.97)",
+  },
+};
+
 export const sidemenuStyles: SxProps<Theme> = (theme) => ({
   ".MuiPaper-root": {
     width: "340px",
@@ -69,6 +81,12 @@ export const sidemenuStyles: SxProps<Theme> = (theme) => ({
     },
   },
 
+  // Below the greeting: its line separates already (less room), and the title starts on the same edge.
+  ".profile-card + .nav-container > .nav-title": {
+    paddingTop: "16px",
+    paddingLeft: "48px",
+  },
+
   ".sidemenu-content": {
     flex: "1 1 100px",
     borderRight: `3px solid ${theme.vars.palette.divider}`,
@@ -118,6 +136,53 @@ export const sidemenuStyles: SxProps<Theme> = (theme) => ({
 
     "&.mode-mitglied-werden, &.mode-login": {
       paddingBottom: "48px",
+    },
+
+    "&.mode-login": {
+      gap: "4px",
+      textAlign: "left",
+
+      ".guest-title": {
+        fontSize: "1.375rem",
+        fontWeight: 800,
+        lineHeight: 1.2,
+      },
+    },
+
+    ".guest-actions": {
+      display: "flex",
+      flexWrap: "wrap",
+      gap: "10px",
+      marginTop: "12px",
+
+      ".MuiButton-root": {
+        // Two of the same width; on very narrow screens one per line instead of cut off.
+        flex: "1 1 7.5rem",
+        ...footerButtonShape,
+      },
+
+      ".MuiButton-outlined": {
+        borderColor: `rgba(${theme.vars.palette.text.primaryChannel} / 0.42)`,
+      },
+
+      // Alone it keeps a button's shape instead of filling the line.
+      "&.single .MuiButton-root": {
+        flexGrow: 0,
+        flexBasis: "10rem",
+      },
+    },
+
+    "&.mode-mitglied-werden .MuiButton-root": {
+      alignSelf: "flex-start",
+      width: "10rem",
+      ...footerButtonShape,
+    },
+
+    "@media (prefers-reduced-motion: reduce)": {
+      "&.mode-mitglied-werden .MuiButton-root:active, .guest-actions .MuiButton-root:active":
+        {
+          transform: "none",
+        },
     },
 
     ".logo-container": {

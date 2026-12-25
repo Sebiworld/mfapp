@@ -17,7 +17,6 @@ export interface RoleDto {
 export interface UserDto {
   id: string;
   name: string;
-  nickname?: string;
   first_name?: string;
   last_name?: string;
   birthdate?: string;
@@ -27,5 +26,9 @@ export interface UserDto {
   isLoggedIn?: boolean;
   roles?: RoleDto[];
   permissions?: PermissionDto[];
+  /** Sign-in address; empty for a guest. */
+  email?: string;
+  /** E-mail address and password of this account can only be changed in the backend admin. */
+  account_managed_in_admin?: boolean;
   hash?: string;
 }

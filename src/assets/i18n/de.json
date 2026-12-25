@@ -9,7 +9,6 @@
     "o-clock": "Uhr",
     "download-progress": "Download-Fortschritt: {{progress}}%",
     "form-submit-success": "Das Formular wurde erfolgreich abgeschickt.",
-
     "actions": {
       "back-to-home": "Zurück zur Startseite",
       "lets-go": "Los geht's!",
@@ -31,14 +30,12 @@
       "load-more": "Mehr laden"
     }
   },
-
   "alert": {
     "severity": {
       "warning": "Warnung",
       "error": "Fehler"
     }
   },
-
   "error": {
     "title": "Fehler",
     "general": "Ein Fehler ist aufgetreten",
@@ -49,7 +46,6 @@
     "form_already_submitted": "Dieses Formular wurde mit denselben Angaben bereits abgeschickt.",
     "form_rejected": "Ihre Eingaben konnten nicht angenommen werden. Bitte laden Sie die Seite neu und versuchen Sie es noch einmal.",
     "form_save_failed": "Ihre Eingaben konnten leider nicht gespeichert werden. Bitte versuchen Sie es später noch einmal.",
-
     "form_error": {
       "title": "Formularfehler",
       "description": "Einige Formularfelder wurden nicht richtig ausgefüllt."
@@ -64,12 +60,11 @@
       "seo_title": "Seite nicht gefunden | Musical-Fabrik e.V."
     }
   },
-
   "languages": {
     "label": "Sprachen"
   },
-
   "splash": {
+    "greeting": "Bühne frei für {{name}}…",
     "1": "Die Website wird geladen…",
     "2": "Projekte werden geladen…",
     "3": "Inhalte werden abgerufen…",
@@ -93,13 +88,12 @@
     "21": "System wird defragmentiert…",
     "22": "Bits werden geschubst"
   },
-
   "auth": {
     "login": "Anmelden",
     "login-successful": "Du bist jetzt eingeloggt. Herzlich Willkommen, {{name}}",
-    "login-error": "Die Anmeldung ist fehlgeschlagen. [Fehlercode {{code}}]",
     "logout": "Abmelden",
     "logout-successful": "Du bist jetzt ausgeloggt.",
+    "session-ended": "Du bist nicht mehr angemeldet – melde dich bitte neu an.",
     "unreachable-heading": "Keine Verbindung",
     "unreachable-text": "Wir können deine Anmeldung gerade nicht prüfen. Sieh nach, ob du mit dem Internet verbunden bist, und versuch es dann noch einmal.",
     "unreachable-retry": "Erneut versuchen",
@@ -107,37 +101,34 @@
     "storage-blocked-text-signed-in": "Dein Browser lässt diese Website gerade keine Daten mehr speichern. Deshalb haben wir dich abgemeldet. Erlaube das Speichern von Website-Daten und melde dich dann wieder an.",
     "storage-blocked-text": "Dein Browser lässt diese Website gerade keine Daten mehr speichern. Deine Einstellungen gelten deshalb nur, bis du die Seite schließt.",
     "logout-error": "Die Abmeldung ist fehlgeschlagen. [Fehlercode {{code}}]",
-    "registration-successful": "Deine Registrierung wurde abgeschickt. Bitte halte in deinem Email-Postfach nach unserer Bestätigungs-Email Ausschau!",
-    "registration-error": "Die Registrierung ist fehlgeschlagen. [Fehlercode {{code}}]",
-    "registration-confirm-successful": "Deine Registrierung war erfolgreich. Du kannst dich jetzt mit deiner Emailadresse und dem gewählten Passwort anmelden. Es kann allerdings ein paar Tage dauern, bis auch deine Benutzerrollen für die Projekte richtig angelegt sind. Sobald das geschafft ist, hast du auch Zugriff auf die Mitwirkenden-Bereiche der ensprechenden Projekte.",
-    "registration-confirm-error": "Die Registrierung konnte nicht abgeschlossen werden. [Fehlercode {{code}}]"
+    "login-disabled": "Die Anmeldung ist gerade abgeschaltet."
   },
-
   "sidemenu": {
     "home": "Startseite",
     "settings": "Einstellungen",
     "menu": "Menü",
-    "close": "Menü schließen"
+    "close": "Menü schließen",
+    "members_title": "Du machst mit?",
+    "members_text": "Dann melde dich hier an.",
+    "register": "Konto anlegen",
+    "my_account": "Mein Konto"
   },
   "theme_select": {
     "to_dark": "Dunkles Farbschema einschalten",
     "to_light": "Helles Farbschema einschalten"
   },
-
   "footer": {
-    "cta": "Werden Sie Mitglied!",
+    "cta": "Werde Mitglied!",
     "description": "Jetzt Vereinsmitglied werden, die Ziele unterstützen und das nächste Musical-Projekt fördern.",
     "external": "Besuchen Sie uns auch hier:",
     "by": "Entwickelt mit <heart/> von <a>Sebastian Schendel</a>",
     "copyright": "Copyright 2012 - {{year}} Musical-Fabrik e.V.",
     "home_link": "Zur Startseite"
   },
-
   "page": {
     "published-on": "Veröffentlicht am <time datetime='{{date_raw}}' class='publish-date'>{{date}}</time>",
     "published-on-by": "Veröffentlicht am <time datetime='{{date_raw}}' class='publish-date'>{{date}}</time> von <strong class='authors'>{{authors}}</strong>"
   },
-
   "page_unlock": {
     "notice": "Diese Seite ist passwortgeschützt. Bitte gib das Passwort ein, um sie anzuzeigen.",
     "password": "Passwort",
@@ -146,13 +137,11 @@
     "too_many_requests": "Zu viele Versuche. Bitte versuch es später noch einmal.",
     "error": "Die Seite konnte nicht entsperrt werden. Bitte versuch es später noch einmal."
   },
-
   "home": {
     "title": "Home",
     "menu": "Home",
     "heading": "Musical-Fabrik e.V."
   },
-
   "role": {
     "available-position": "Zu besetzen",
     "view_label": "Ansicht",
@@ -161,11 +150,9 @@
     "jump_label": "Abschnitte",
     "season_label": "Spielzeit"
   },
-
   "user": {
     "title": "Deine Benutzereinstellungen"
   },
-
   "calendar": {
     "title": "Kalender",
     "menu": "Kalender",
@@ -203,7 +190,6 @@
     "view-archive": "Archiv ansehen",
     "see-all": "Alle Neuigkeiten ansehen"
   },
-
   "settings": {
     "title": "Einstellungen",
     "menu": "Einstellungen",
@@ -213,7 +199,6 @@
     "auto": "automatisch",
     "save": "speichern"
   },
-
   "pages_grid": {
     "see_all": "Alle ansehen"
   },
@@ -221,11 +206,9 @@
     "open_image": "Bild {{position}} von {{total}} öffnen",
     "open_image_described": "Bild {{position}} von {{total}} öffnen: {{description}}"
   },
-
   "project_page": {
     "main_image_link": "Zum Projekt {{title}}"
   },
-
   "page_card": {
     "facebook_title": "Musical-Fabrik e.V. auf Facebook:",
     "btn_more": "Mehr dazu…",
@@ -233,7 +216,6 @@
     "btn_more_on_facebook": "Mehr dazu auf Facebook…",
     "btn_more_on_facebook_label": "Mehr dazu auf Facebook…: „{{title}}“"
   },
-
   "project": {
     "general_data": "Kurzinfos",
     "events": {
@@ -251,13 +233,12 @@
     "partners": "Unsere Partner",
     "sponsors": "Unsere Förderer"
   },
-
   "performance": {
     "visit": "Zum Besuch",
     "admission": "Einlass",
     "admission-foyer": "Einlass ins Foyer",
     "admission-hall": "Einlass in den Saal",
-    "time-suffix": "{{time}}\u00a0Uhr",
+    "time-suffix": "{{time}} Uhr",
     "duration-one": "Dauer ca. 1 Stunde",
     "duration-other": "Dauer ca. {{hours}} Stunden",
     "location": "Ort",
@@ -270,23 +251,21 @@
     "past-notice": "Diese Vorstellung hat bereits stattgefunden",
     "roles": "Darsteller"
   },
-
   "load_error": {
     "heading": "Da ist etwas schiefgelaufen.",
     "text": "Wahrscheinlich gibt es gerade eine neue Version. Einmal neu laden, dann geht’s weiter.",
     "reload": "Neu laden",
     "home": "Zur Startseite"
   },
-
   "next_performance": {
     "status-before": "Nächste Vorstellung",
     "status-admission": "Einlass läuft",
     "status-foyer": "Einlass ins Foyer",
     "status-hall": "Einlass in den Saal",
     "status-running": "Die Vorstellung läuft gerade",
-    "admission-from": "Einlass ab\u00a0{{time}}\u00a0Uhr",
-    "admission-both": "Einlass ins Foyer ab\u00a0{{foyer}}\u00a0Uhr · Saal ab\u00a0{{hall}}\u00a0Uhr",
-    "hall-from": "Saal ab\u00a0{{time}}\u00a0Uhr",
+    "admission-from": "Einlass ab {{time}} Uhr",
+    "admission-both": "Einlass ins Foyer ab {{foyer}} Uhr · Saal ab {{hall}} Uhr",
+    "hall-from": "Saal ab {{time}} Uhr",
     "starts-in": "Beginn in",
     "next-in": "Nächste Vorstellung in",
     "to-performance": "Infos zur Vorstellung",
@@ -306,34 +285,150 @@
       "minutes-long_other": "{{count}} Minuten"
     }
   },
-
-  "startup": {
-    "error-no-nickname": "Bitte gib einen Spitznamen an!",
-    "nickname-success": "Danke dir! Herzlich Willkommen, {{name}}!",
-    "error-no-email-password": "Bitte trag deine Email-Adresse und dein Passwort ein.",
-    "email": "Email",
-    "password": "Passwort",
-    "error-wrong-credentials": "Entweder die Email-Adresse oder das Passwort sind nicht korrekt.",
-    "password-repeat": "Passwort wiederholen",
-    "firstname": "Vorname",
-    "lastname": "Nachname",
-    "nickname": "Spitzname",
-    "birthdate": "Geburtstag",
-    "roles": "Rollen",
-
-    "error": {
-      "invalid_email": "Keine valide Email-Adresse",
-      "email_required": "Bitte gib eine Email-Adresse ein!",
-      "password_required": "Bitte gib ein Passwort ein!",
-      "password_min_6_chars": "Das Passwort muss mindestens 6 Zeichen lang sein.",
-      "password_uppercase_letters": "Das Passwort muss Großbuchstaben enthalten",
-      "password_lowercase_letters": "Das Passwort muss Kleinbuchstaben enthalten",
-      "password_numbers": "Das Passwort muss Zahlen enthalten",
-      "passwordrepeat_required": "Bitte wiederhole das eingegebene Passwort.",
-      "passwords_dont_match": "Die beiden eingegebenen Passwörter stimmen nicht überein.",
-      "firstname_required": "Bitte gib deinen Vornamen ein.",
-      "lastname_required": "Bitte gib deinen Nachnamen ein.",
-      "birthdate_required": "Bitte gib deinen Geburtstag ein."
+  "account": {
+    "password_toggle": {
+      "show": "Passwort anzeigen",
+      "hide": "Passwort verbergen"
+    },
+    "seo_suffix": "Musical-Fabrik e.V.",
+    "field": {
+      "login": "E-Mail oder Benutzername",
+      "email": "E-Mail",
+      "password": "Passwort",
+      "new_password": "Neues Passwort",
+      "first_name": "Vorname",
+      "last_name": "Nachname",
+      "birthdate": "Geburtstag",
+      "new_email": "Neue E-Mail-Adresse",
+      "current_password": "Aktuelles Passwort",
+      "name": "Name",
+      "email_address": "E-Mail-Adresse",
+      "your_password": "Dein Passwort",
+      "your_current_password": "Dein aktuelles Passwort"
+    },
+    "field_error": {
+      "required": "Pflichtfeld",
+      "invalid_email": "Bitte gib eine gültige E-Mail-Adresse ein.",
+      "privacy_not_accepted": "Bitte bestätige die Datenschutzerklärung.",
+      "password_too_short": "Mindestens 10 Zeichen.",
+      "invalid": "Diese Eingabe wird nicht angenommen.",
+      "same_email": "Das ist schon deine Adresse.",
+      "invalid_date": "Bitte gib ein gültiges Datum ein.",
+      "wrong_password": "Das Passwort stimmt nicht."
+    },
+    "too_many_requests": "Zu viele Anfragen – bitte warte eine Weile und versuch es dann noch einmal.",
+    "failed": "Das hat gerade nicht geklappt. Versuch es bitte noch einmal.",
+    "password_hint": "Mindestens 10 Zeichen.",
+    "link_invalid": {
+      "title": "Link ungültig oder abgelaufen",
+      "text": "Der Link wurde schon benutzt, ist zu alt oder unvollständig.",
+      "request_new": "Neuen Link anfordern"
+    },
+    "login": {
+      "title": "Anmelden",
+      "submit": "Anmelden",
+      "forgot": "Passwort vergessen?",
+      "no_account": "Noch kein Konto?",
+      "register": "Konto anlegen",
+      "wrong_credentials": "Die Anmeldedaten stimmen nicht.",
+      "throttled": "Zu viele Versuche – warte kurz und versuch es dann noch einmal.",
+      "failed": "Die Anmeldung hat gerade nicht geklappt. Versuch es bitte noch einmal.",
+      "photo": "Schön, dass du dabei bist."
+    },
+    "registration": {
+      "title": "Konto anlegen",
+      "submit": "Konto anlegen",
+      "privacy": "Ich habe die <policy>Datenschutzerklärung</policy> gelesen.",
+      "has_account": "Schon ein Konto?",
+      "login": "Anmelden",
+      "done_title": "Fast geschafft – prüf deine E-Mails",
+      "done_text": "Wir haben eine E-Mail an {{email}} geschickt. Darin steht, wie es weitergeht. Ein Bestätigungslink gilt 24 Stunden.",
+      "resend": "E-Mail erneut senden",
+      "resent": "Erledigt – schau noch einmal in dein Postfach.",
+      "photo": "Schön, dass du dazukommst."
+    },
+    "confirm": {
+      "title": "Passwort festlegen",
+      "text": "Leg jetzt dein Passwort fest, dann ist dein Konto aktiv.",
+      "submit": "Konto aktivieren",
+      "welcome": "Willkommen, {{name}}!",
+      "welcome_text": "Dein Konto ist aktiv. Du bist jetzt angemeldet.",
+      "to_account": "Zu meinem Konto",
+      "to_home": "Zur Startseite",
+      "created": "Dein Konto ist angelegt. Bitte melde dich an.",
+      "resend_text": "Gib deine E-Mail-Adresse ein, dann schicken wir dir einen neuen Link.",
+      "resent": "Wenn zu dieser Adresse eine Registrierung offen ist, kommt gleich eine E-Mail."
+    },
+    "forgot": {
+      "title": "Passwort vergessen",
+      "text": "Gib deine E-Mail-Adresse oder deinen Benutzernamen ein, dann schicken wir dir einen Link.",
+      "submit": "Link schicken",
+      "done_title": "Schau in dein Postfach",
+      "done_text": "Wenn es ein Konto gibt, kommt gleich eine E-Mail.",
+      "done_hint": "Der Link darin gilt 1 Stunde.",
+      "back": "Zurück zum Anmelden"
+    },
+    "reset": {
+      "title": "Neues Passwort",
+      "text": "Mit dem neuen Passwort wirst du auf allen Geräten abgemeldet.",
+      "submit": "Passwort speichern",
+      "done_title": "Dein Passwort ist geändert",
+      "done_text": "Du wurdest auf allen Geräten abgemeldet. Melde dich jetzt neu an.",
+      "to_login": "Zum Anmelden",
+      "signed_out": "Dein Passwort ist geändert. Du wurdest auf allen Geräten abgemeldet – melde dich neu an."
+    },
+    "overview": {
+      "title": "Mein Konto",
+      "about": "Über dich",
+      "sign_in": "So meldest du dich an",
+      "not_given": "Nicht angegeben",
+      "hidden_password": "verborgen",
+      "managed_in_admin": "Dein Konto hat Zugang zum Admin. E-Mail-Adresse und Passwort änderst du deshalb dort."
+    },
+    "profile": {
+      "birthdate_hint": "Zum Beispiel 24.12.1990. Freiwillig.",
+      "name_saved": "Dein Name ist gespeichert.",
+      "birthdate_saved": "Dein Geburtstag ist gespeichert."
+    },
+    "email_change": {
+      "text": "Wir schicken dir einen Link an die neue Adresse. Sie gilt erst, wenn du sie dort bestätigst.",
+      "submit": "Link schicken",
+      "sent": "Schau in dein neues Postfach und bestätige dort die Adresse."
+    },
+    "password_change": {
+      "text": "Danach bist du auf allen anderen Geräten abgemeldet. Hier bleibst du angemeldet.",
+      "submit": "Passwort ändern",
+      "done": "Dein Passwort ist geändert."
+    },
+    "sessions": {
+      "open": "Auf allen Geräten abmelden",
+      "confirm_title": "Auf allen Geräten abmelden?",
+      "text": "Handy verloren oder an einem fremden Computer angemeldet? Damit beendest du alle Anmeldungen, auch die auf diesem Gerät.",
+      "submit": "Überall abmelden",
+      "done": "Du wurdest auf allen Geräten abgemeldet."
+    },
+    "delete": {
+      "open": "Konto löschen",
+      "confirm_title": "Konto endgültig löschen?",
+      "text": "Dein Konto und deine Angaben werden sofort gelöscht. Das lässt sich nicht rückgängig machen.",
+      "confirm": "Endgültig löschen",
+      "done": "Dein Konto ist gelöscht."
+    },
+    "email_confirm": {
+      "title": "E-Mail-Adresse bestätigen",
+      "text": "Mit „Bestätigen“ gilt die neue E-Mail-Adresse für dein Konto.",
+      "submit": "Bestätigen",
+      "done_title": "Deine neue E-Mail-Adresse gilt ab jetzt",
+      "done_text": "Melde dich künftig mit ihr an.",
+      "to_account": "Zu meinem Konto"
+    },
+    "action": {
+      "change": "Ändern",
+      "add": "Hinzufügen",
+      "change_item": "{{item}} ändern",
+      "add_item": "{{item}} hinzufügen",
+      "save": "Speichern",
+      "cancel": "Abbrechen"
     }
   }
 }

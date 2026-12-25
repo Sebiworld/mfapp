@@ -2,6 +2,13 @@ import { AxiosResponse } from "axios";
 import { axiosInstance } from "./axios";
 import { UserDto } from "@models/user-dto.model";
 
+/**
+ * Longest wait for an answer to a token renewal. Other tabs wait for a running renewal (see `renewalLock.ts`, at most
+ * 30 s), so a hanging request must end well before that; a renewal usually answers within a second, and 10 s also
+ * leaves a slow mobile connection room. A timeout counts as no answer and keeps the login.
+ */
+export const RENEWAL_TIMEOUT_MS = 10_000;
+
 export interface AuthLoginResponse {
   refresh_token: string;
   username: string;
@@ -13,14 +20,6 @@ export interface AuthAccessResponse {
 }
 
 export interface AuthLogoutResponse {
-  success: boolean;
-}
-
-export interface AuthRegistrationResponse {
-  success: boolean;
-}
-
-export interface AuthRegistrationConfirmResponse {
   success: boolean;
 }
 
@@ -47,8 +46,15 @@ export const authApi = {
       },
     }),
 
+  /**
+   * Signs in.
+   * @param login E-mail address or user name.
+   * @param password Password.
+   * @param params Query parameters.
+   * @returns The refresh token and the user name.
+   */
   login: (
-    email: string,
+    login: string,
     password: string,
     params?: {
       [key: string]: unknown;
@@ -58,8 +64,10 @@ export const authApi = {
       method: "POST",
       url: `/auth`,
       params,
+      // Never repeated on its own: a lost answer would leave a token nobody holds, a wrong password count twice.
+      "axios-retry": { retries: 0 },
       auth: {
-        username: email,
+        username: login,
         password,
       },
       transformResponse: (response): AuthLoginResponse | undefined => {
@@ -87,6 +95,7 @@ export const authApi = {
       method: "POST",
       url: `/auth/access`,
       params,
+      timeout: RENEWAL_TIMEOUT_MS,
       headers: {
         Authorization: `Bearer ${refreshToken}`,
       },
@@ -120,60 +129,6 @@ export const authApi = {
         try {
           const json = JSON.parse(response);
           return json as AuthAccessResponse;
-        } catch (e) {
-          console.warn(e);
-          throw new Error("Could not parse response");
-        }
-      },
-    }),
-
-  registration: (params: {
-    email: string;
-    password: string;
-    firstname: string;
-    lastname: string;
-    birthdate: number;
-    nickname?: string;
-    rolestext?: string;
-    [key: string]: unknown;
-  }): Promise<AxiosResponse<AuthRegistrationResponse | undefined>> =>
-    axiosInstance({
-      method: "POST",
-      url: `/auth/registration`,
-      params,
-      transformResponse: (response): AuthRegistrationResponse | undefined => {
-        if (!response) {
-          return;
-        }
-
-        try {
-          const json = JSON.parse(response);
-          return json as AuthRegistrationResponse;
-        } catch (e) {
-          console.warn(e);
-          throw new Error("Could not parse response");
-        }
-      },
-    }),
-
-  registrationConfirm: (params: {
-    token: string;
-    [key: string]: unknown;
-  }): Promise<AxiosResponse<AuthRegistrationConfirmResponse | undefined>> =>
-    axiosInstance({
-      method: "POST",
-      url: `/auth/registration_confirm`,
-      params,
-      transformResponse: (
-        response
-      ): AuthRegistrationConfirmResponse | undefined => {
-        if (!response) {
-          return;
-        }
-
-        try {
-          const json = JSON.parse(response);
-          return json as AuthRegistrationConfirmResponse;
         } catch (e) {
           console.warn(e);
           throw new Error("Could not parse response");

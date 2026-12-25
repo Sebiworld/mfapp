@@ -8,4 +8,6 @@ interface Window {
   __mfBootSplashStart?: number;
   /** Timer id of the hint "loading takes long" in the static splash; cleared when the splash is removed. */
   __mfBootSlowTimer?: ReturnType<typeof setTimeout>;
+  /** Name greeted by the static splash after a sign-in; set by the inline script in `index.html`. */
+  __mfSplashGreeting?: string;
 }

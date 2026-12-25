@@ -101,6 +101,12 @@ export const splashScreenStyles: SxProps<Theme> = (theme) => ({
     gridArea: "1 / 1",
     transition: "opacity 150ms var(--mf-ease-out)",
 
+    // Same values as in `index.html`, so the hand-over does not move the greeting. A long name breaks anywhere.
+    "&.is-greeting": {
+      fontSize: "1.125rem",
+      overflowWrap: "anywhere",
+    },
+
     "&.is-leaving": {
       opacity: 0,
     },

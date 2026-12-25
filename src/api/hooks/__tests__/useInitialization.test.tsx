@@ -32,6 +32,7 @@ interface LoggedRequest {
   method: string;
   url: string;
   authorization: string | undefined;
+  timeout: number | undefined;
 }
 
 const EXPIRED = "expired-access";
@@ -72,6 +73,9 @@ const holdUrl = (url: string): void => {
 
 // When set, the backend also rejects the freshly renewed token for the user request.
 let rejectRenewedUser = false;
+
+// When set, renewals get no answer, as when the device is offline.
+let renewalUnreachable = false;
 
 /**
  * Builds the response (or the error axios would throw for it) for a request config.
@@ -115,7 +119,7 @@ const adapter: AxiosAdapter = async (config) => {
     "Authorization"
   ) as string | undefined;
 
-  requests.push({ method, url, authorization });
+  requests.push({ method, url, authorization, timeout: config.timeout });
 
   if (gate) {
     await gate;
@@ -131,6 +135,10 @@ const adapter: AxiosAdapter = async (config) => {
     const hold = projectsHold;
     projectsHold = null;
     await hold;
+  }
+
+  if (url === "/auth/access" && renewalUnreachable) {
+    throw new AxiosError("Network Error", AxiosError.ERR_NETWORK, config);
   }
 
   if (url === "/auth/access") {
@@ -197,6 +205,7 @@ describe("useInitialization", () => {
     projectsHold = null;
     urlHold = null;
     rejectRenewedUser = false;
+    renewalUnreachable = false;
     axiosInstance.defaults.adapter = adapter;
     clearNextPerformancesPrefetch();
     authStoreActions.resetSlice();
@@ -325,6 +334,9 @@ describe("useInitialization", () => {
         (request) => request.url === "/auth/access"
       );
       expect(renewal?.authorization).toBe(`Bearer ${REFRESH}`);
+      // A hanging renewal ends well before the other tabs stop waiting for it (30 s).
+      expect(renewal?.timeout).toBeGreaterThan(0);
+      expect(renewal?.timeout).toBeLessThanOrEqual(15_000);
     });
 
     it("loads the projects as the logged-in member, not as a guest", async () => {
@@ -342,9 +354,16 @@ describe("useInitialization", () => {
       expect(useGlobalStore.getState().projectsHash).toBe("member-projects");
     });
 
-    it("rejects the waiting requests and resets the session once when the renewal fails", async () => {
+    it("rejects the waiting requests and ends the session once when the renewal fails", async () => {
       useGlobalStore.setState({ refreshToken: "refresh-outdated" });
       const resetApp = vi.spyOn(initializationStoreActions, "resetApp");
+      const reload = vi.fn();
+      const originalLocation = window.location;
+      Object.defineProperty(window, "location", {
+        configurable: true,
+        value: { ...originalLocation, reload },
+      });
+      const sessionBefore = localStorage.getItem("mfSession");
       closeGate();
       const { result } = renderHook(() => useInitialization());
 
@@ -362,6 +381,26 @@ describe("useInitialization", () => {
       expect(resetApp).toHaveBeenCalledTimes(1);
       expect(useGlobalStore.getState().accessToken).toBeUndefined();
       expect(useGlobalStore.getState().intializedParts.app).toBe(true);
+      // Every tab holds the rejected refresh token: the session ends for all of them.
+      expect(localStorage.getItem("mfSession")).not.toBe(sessionBefore);
+      expect(reload).toHaveBeenCalledTimes(1);
+      Object.defineProperty(window, "location", {
+        configurable: true,
+        value: originalLocation,
+      });
+    });
+
+    it("keeps the stored login and reports the backend as unreachable when the renewal gets no answer", async () => {
+      renewalUnreachable = true;
+      const { result } = renderHook(() => useInitialization());
+
+      await result.current.initialize();
+
+      expect(countOf("POST", "/auth/access")).toBeGreaterThan(0);
+      expect(useGlobalStore.getState().accessToken).toBe(EXPIRED);
+      expect(useGlobalStore.getState().refreshToken).toBe(REFRESH);
+      // The stored login's data stay hidden behind the retry notice instead of being shown unconfirmed.
+      expect(useGlobalStore.getState().storedLoginUnreachable).toBe(true);
     });
 
     it("ends the user request inside the renewal when the new token is rejected too", async () => {

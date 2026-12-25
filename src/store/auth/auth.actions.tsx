@@ -1,12 +1,6 @@
 import { useGlobalStore } from "../global.store";
 import { UserDto } from "@models/user-dto.model";
 
-const setNickname = (nickname?: string) => {
-  useGlobalStore.setState({
-    nickname,
-  });
-};
-
 const setUser = (user: UserDto | undefined) => {
   useGlobalStore.setState({
     user,
@@ -36,7 +30,6 @@ const resetSlice = () => {
 };
 
 export const authStoreActions = {
-  setNickname,
   setUser,
   setRefreshToken,
   setAccessToken,

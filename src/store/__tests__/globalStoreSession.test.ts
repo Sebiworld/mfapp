@@ -29,7 +29,6 @@ const leaveStoredState = (
           },
         },
         areCookiesAllowed: true,
-        didReceiveWelcomeMessage: true,
         pageUnlocks: {
           1: { key: "k1", expires: 9e9, source: "password", signedIn: false },
           2: { key: "k2", expires: 9e9, source: "account", signedIn: true },
@@ -68,7 +67,6 @@ describe("global store: state written in another account session", () => {
     expect(state.user).toBeUndefined();
     expect(JSON.stringify(state.pages)).not.toContain(MARKER);
     expect(state.areCookiesAllowed).toBe(true);
-    expect(state.didReceiveWelcomeMessage).toBe(true);
     expect(Object.keys(state.pageUnlocks)).toEqual(["1"]);
   });
 
@@ -84,7 +82,7 @@ describe("global store: state written in another account session", () => {
   });
 
   it("writes the session with every state", () => {
-    useGlobalStore.setState({ didReceiveWelcomeMessage: true });
+    useGlobalStore.setState({ areCookiesAllowed: true });
 
     const stored = JSON.parse(localStorage.getItem("mfStore") ?? "{}");
     expect(stored.state.tabSession).toBe(getOwnTabSession());

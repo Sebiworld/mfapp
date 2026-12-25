@@ -15,16 +15,16 @@ import {
 import CloseIcon from "@mui/icons-material/Close";
 import { isValidArray } from "@utils/functions/isValidArray";
 import { MenueItem } from "./components/MenueItem";
-import { Link as RouterLink } from "react-router";
+import { Link as RouterLink, useLocation } from "react-router";
 import { useCallback, useMemo } from "react";
 import { SectionSpacer } from "@components/sectionSpacer/SectionSpacer";
 import { selectCurrentUser } from "@src/store/auth/auth.selectors";
 import {
   selectIsLoginActivated,
+  selectIsRegistrationActivated,
   selectMenues,
 } from "@src/store/configuration/configuration.selectors";
 import { AuthCard } from "./components/authCard/AuthCard";
-import { StartupModal } from "@components/modals/startupModal/StartupModal";
 import { MfLogo } from "@components/mfLogo/MfLogo";
 
 export interface SidemenuProps {
@@ -35,10 +35,15 @@ export interface SidemenuProps {
 export const Sidemenu = ({ sidemenuOpen, setSidemenuOpen }: SidemenuProps) => {
   const { t } = useTranslation();
   const currentUser = useGlobalStore(selectCurrentUser);
-  const [isStartupModalOpen, setIsStartupModalOpen] = React.useState(false);
+  const location = useLocation();
 
   const loadedMenues = useGlobalStore(selectMenues);
   const isLoginActivated = useGlobalStore(selectIsLoginActivated);
+  const isRegistrationActivated = useGlobalStore(selectIsRegistrationActivated);
+  // Where the login returns to afterwards.
+  const returnState = {
+    from: `${location.pathname}${location.search}${location.hash}`,
+  };
 
   const menueItems = React.useMemo(() => {
     const items = [];
@@ -101,14 +106,15 @@ export const Sidemenu = ({ sidemenuOpen, setSidemenuOpen }: SidemenuProps) => {
           </Stack>
         </Box>
 
-        <Box className="sidemenu-subheader">
+        {!currentUser?.isLoggedIn && <Box className="sidemenu-subheader" />}
+
+        <Box className="sidemenu-content">
+          {/* Inside the scrolling area: the tall greeting must not push the menu out of low screens. */}
           <AuthCard
             user={currentUser}
             setSidemenuOpen={setSidemenuOpen}
           ></AuthCard>
-        </Box>
 
-        <Box className="sidemenu-content">
           {!!menueItems?.length && (
             <Box className="nav-container">
               <Typography className="nav-title">
@@ -153,24 +159,41 @@ export const Sidemenu = ({ sidemenuOpen, setSidemenuOpen }: SidemenuProps) => {
         <Box className={`sidemenu-footer mode-${footerMode}`}>
           {footerMode === "login" && (
             <>
-              <Typography variant="h5">Mitgliederbereich</Typography>
-
-              <Typography variant="body2">
-                Jetzt anmelden und die Mitgliederfunktionen nutzen!
+              <Typography className="guest-title" component="h2">
+                {t("sidemenu.members_title")}
               </Typography>
 
-              <Button
-                variant="contained"
-                size="small"
-                fullWidth
-                color="primary"
-                onClick={() => {
-                  setIsStartupModalOpen(true);
-                  // setSidemenuOpen(false);
-                }}
+              <Typography className="guest-text">
+                {t("sidemenu.members_text")}
+              </Typography>
+
+              <Box
+                className={`guest-actions${isRegistrationActivated ? "" : " single"}`}
               >
-                {t("auth.login")}
-              </Button>
+                <Button
+                  variant="contained"
+                  color="primary"
+                  component={RouterLink}
+                  to="/anmelden"
+                  state={returnState}
+                  onClick={closeSidemenu}
+                >
+                  {t("auth.login")}
+                </Button>
+
+                {isRegistrationActivated && (
+                  <Button
+                    variant="outlined"
+                    color="inherit"
+                    component={RouterLink}
+                    to="/registrieren"
+                    state={returnState}
+                    onClick={closeSidemenu}
+                  >
+                    {t("sidemenu.register")}
+                  </Button>
+                )}
+              </Box>
             </>
           )}
 
@@ -208,12 +231,6 @@ export const Sidemenu = ({ sidemenuOpen, setSidemenuOpen }: SidemenuProps) => {
           ></SectionSpacer>
         </Box>
       </Drawer>
-
-      {!!isStartupModalOpen && (
-        <StartupModal
-          setIsStartupModalOpen={setIsStartupModalOpen}
-        ></StartupModal>
-      )}
     </>
   );
 };

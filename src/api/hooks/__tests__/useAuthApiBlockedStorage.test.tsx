@@ -195,7 +195,7 @@ describe("useAuthApi in a browser that blocks the storage", () => {
 
     const loggedIn = await result.current.login("b@example.org", "secret");
 
-    expect(loggedIn).toBe(true);
+    expect(loggedIn).toBe("ok");
     expect(reload).not.toHaveBeenCalled();
     expect(useGlobalStore.getState().accessToken).toBe("access-b");
     expect(useGlobalStore.getState().user?.id).toBe(ACCOUNT_B.id);

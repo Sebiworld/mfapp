@@ -3,6 +3,7 @@ import { pageApi } from "./pageApi";
 import { projectsApi } from "./projectsApi";
 import { fileApi } from "./fileApi";
 import { authApi } from "./authApi";
+import { accountApi } from "./accountApi";
 import { configApi } from "./configApi";
 import { projectRolesApi } from "./projectRolesApi";
 import { performancesApi } from "./performancesApi";
@@ -14,6 +15,7 @@ export const MFApi = {
   ...performancesApi,
   ...fileApi,
   ...authApi,
+  ...accountApi,
   ...configApi,
 
   getErrorTest: (params?: { [key: string]: unknown }) =>

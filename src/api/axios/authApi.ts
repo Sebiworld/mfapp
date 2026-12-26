@@ -39,8 +39,8 @@ export const authApi = {
         try {
           const json = JSON.parse(response);
           return json as UserDto;
-        } catch (e) {
-          console.warn(e);
+        } catch {
+          // No parse error in the console: its message quotes the answer, which can hold tokens.
           throw new Error("Could not parse response");
         }
       },
@@ -78,8 +78,8 @@ export const authApi = {
         try {
           const json = JSON.parse(response);
           return json as AuthLoginResponse;
-        } catch (e) {
-          console.warn(e);
+        } catch {
+          // No parse error in the console: its message quotes the answer, which can hold tokens.
           throw new Error("Could not parse response");
         }
       },
@@ -107,8 +107,8 @@ export const authApi = {
         try {
           const json = JSON.parse(response);
           return json as AuthAccessResponse;
-        } catch (e) {
-          console.warn(e);
+        } catch {
+          // No parse error in the console: its message quotes the answer, which can hold tokens.
           throw new Error("Could not parse response");
         }
       },
@@ -129,8 +129,8 @@ export const authApi = {
         try {
           const json = JSON.parse(response);
           return json as AuthAccessResponse;
-        } catch (e) {
-          console.warn(e);
+        } catch {
+          // No parse error in the console: its message quotes the answer, which can hold tokens.
           throw new Error("Could not parse response");
         }
       },

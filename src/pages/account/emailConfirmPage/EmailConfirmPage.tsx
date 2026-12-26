@@ -7,6 +7,7 @@ import { useAuthApi } from "@api/hooks/useAuthApi";
 import { useGlobalStore } from "@src/store/global.store";
 import { hasStoredLogin } from "@src/store/auth/auth.selectors";
 import { getApiError } from "@utils/functions/getApiError";
+import { logRequestError } from "@utils/functions/logRequestError";
 import { AccountPageShell } from "../shared/AccountPageShell";
 
 type Outcome = "done" | "invalid_link" | "failed";
@@ -34,7 +35,7 @@ export const EmailConfirmPage = (): ReactElement => {
       const isUnusable = getApiError(error).errorcode === "token_invalid";
 
       if (!isUnusable) {
-        console.error("Error while confirming the address:", error);
+        logRequestError("Error while confirming the address:", error);
       }
 
       setOutcome(isUnusable ? "invalid_link" : "failed");

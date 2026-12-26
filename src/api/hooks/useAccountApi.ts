@@ -12,6 +12,7 @@ import {
   getApiError,
   isThrottled,
 } from "@utils/functions/getApiError";
+import { logRequestError } from "@utils/functions/logRequestError";
 import { useAuthApi } from "./useAuthApi";
 
 /** Error codes with which the backend says that it does not know the login (any more). */
@@ -67,7 +68,7 @@ export const useAccountApi = (): UseAccountApiOutput => {
    */
   const toFailure = useCallback(
     async (error: unknown): Promise<AccountResult> => {
-      console.error("Error in account request:", error);
+      logRequestError("Error in account request:", error);
       const apiError: ApiError = getApiError(error);
 
       if (SIGNED_OUT_CODES.includes(apiError.errorcode ?? "")) {

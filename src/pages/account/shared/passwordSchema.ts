@@ -15,5 +15,10 @@ export const createNewPasswordSchema = (
   z.object({
     password: z
       .string()
+      // Checked before the length, like the backend does.
+      .refine(
+        (password) => password === password.trim(),
+        t("account.field_error.password_edge_spaces")
+      )
       .min(PASSWORD_MIN_LENGTH, t("account.field_error.password_too_short")),
   });

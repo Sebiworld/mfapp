@@ -64,7 +64,17 @@ export const RegistrationConfirmPage = (): ReactElement => {
           name: user.first_name || user.name,
         })}
       >
-        <Typography>{t("account.confirm.welcome_text")}</Typography>
+        {/* The address shows which account the link has signed in to. */}
+        {user.email ? (
+          <>
+            <Typography>{t("account.confirm.active_text")}</Typography>
+            <Typography className="account-text">
+              {t("account.confirm.signed_in_as", { email: user.email })}
+            </Typography>
+          </>
+        ) : (
+          <Typography>{t("account.confirm.welcome_text")}</Typography>
+        )}
         <Box className="account-form">
           <Button
             className="account-button"

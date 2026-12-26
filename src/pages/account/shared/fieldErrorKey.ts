@@ -4,6 +4,7 @@ const FIELD_ERRORS = [
   "invalid_email",
   "privacy_not_accepted",
   "password_too_short",
+  "password_edge_spaces",
   "same_email",
   "invalid_date",
 ];

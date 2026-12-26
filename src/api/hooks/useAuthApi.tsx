@@ -16,6 +16,7 @@ import { useTranslation } from "react-i18next";
 import { toast } from "react-toastify";
 import axios from "axios";
 import { getApiError, isThrottled } from "@utils/functions/getApiError";
+import { logRequestError } from "@utils/functions/logRequestError";
 import { useReset } from "./useReset";
 import { sleep } from "@utils/functions/sleep";
 import { SessionChangedError, watchSession } from "@api/session/watchSession";
@@ -163,7 +164,7 @@ export const useAuthApi = (): UseAuthApiOutput => {
 
       return response.data;
     } catch (error) {
-      console.error("Error in data fetch:", error);
+      logRequestError("Error in data fetch:", error);
       return error as Error;
     }
   }, []);
@@ -196,7 +197,7 @@ export const useAuthApi = (): UseAuthApiOutput => {
 
         return renewal.accessToken;
       case "unreachable":
-        console.error("Could not renew the access: ", renewal.error);
+        logRequestError("Could not renew the access:", renewal.error);
         return renewal.error instanceof Error
           ? renewal.error
           : new Error("Could not renew the access");
@@ -235,7 +236,7 @@ export const useAuthApi = (): UseAuthApiOutput => {
       try {
         access = (await MFApi.loginAccess(refreshToken)).data;
       } catch (error) {
-        console.error("Error while trying to get access: ", error);
+        logRequestError("Error while trying to get access:", error);
       }
 
       if (!access?.access_token || !access.refresh_token) {
@@ -309,7 +310,7 @@ export const useAuthApi = (): UseAuthApiOutput => {
         refreshToken = (await MFApi.login(loginName, password)).data
           ?.refresh_token;
       } catch (error) {
-        console.error("Error while trying to login: ", error);
+        logRequestError("Error while trying to login:", error);
 
         const apiError = getApiError(error);
 
@@ -330,7 +331,7 @@ export const useAuthApi = (): UseAuthApiOutput => {
 
         return "ok";
       } catch (error) {
-        console.error("Error while trying to login: ", error);
+        logRequestError("Error while trying to login:", error);
         await reset();
 
         return "failed";
@@ -351,7 +352,7 @@ export const useAuthApi = (): UseAuthApiOutput => {
         refreshToken = (await MFApi.confirmRegistration({ token, password }))
           .data?.refresh_token;
       } catch (error) {
-        console.error("Error while trying to confirm registration: ", error);
+        logRequestError("Error while trying to confirm registration:", error);
 
         const apiError = getApiError(error);
 
@@ -376,7 +377,7 @@ export const useAuthApi = (): UseAuthApiOutput => {
 
         return { status: "ok" };
       } catch (error) {
-        console.error("Error while signing in the new account: ", error);
+        logRequestError("Error while signing in the new account:", error);
         await reset();
 
         return { status: "created" };
@@ -431,7 +432,7 @@ export const useAuthApi = (): UseAuthApiOutput => {
 
       notice = { type: "success", message: t("auth.logout-successful") };
     } catch (error) {
-      console.error("Error while trying to logout: ", error);
+      logRequestError("Error while trying to logout:", error);
 
       if (axios.isAxiosError(error)) {
         notice = {

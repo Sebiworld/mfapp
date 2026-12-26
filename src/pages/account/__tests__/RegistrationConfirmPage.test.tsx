@@ -33,11 +33,15 @@ const ACCOUNT = {
   id: "8",
   name: "anna.muster",
   first_name: "Anna",
+  email: "anna@example.org",
   hash: "h",
   isLoggedIn: true,
 };
 
 const PATH = "/registrieren/bestaetigen";
+
+const EDGE_SPACES =
+  "Das Passwort darf nicht mit einem Leerzeichen beginnen oder enden.";
 
 const ROUTES = [{ path: PATH, element: <RegistrationConfirmPage /> }];
 
@@ -104,6 +108,68 @@ describe("RegistrationConfirmPage", () => {
     expect(
       screen.getByRole("heading", { name: "Willkommen, Anna!" })
     ).toBeInTheDocument();
+  });
+
+  it("names the address of the account it has signed in to", () => {
+    useGlobalStore.setState((state) => {
+      state.user = ACCOUNT;
+      return state;
+    });
+    renderRoutes(ROUTES, PATH);
+
+    expect(
+      screen.getByText("Du bist jetzt als anna@example.org angemeldet.")
+    ).toHaveClass("account-text");
+  });
+
+  it.each([" leading-password", "trailing-password ", "            "])(
+    "refuses the edge spaces of %j before sending",
+    async (password) => {
+      renderRoutes(ROUTES, `${PATH}?token=abc`);
+
+      activate(password);
+
+      await waitFor(() =>
+        expect(
+          screen.getByLabelText(/^Neues Passwort/)
+        ).toHaveAccessibleDescription(EDGE_SPACES)
+      );
+      expect(MFApi.confirmRegistration).not.toHaveBeenCalled();
+    }
+  );
+
+  it("names the edge spaces before the length", async () => {
+    renderRoutes(ROUTES, `${PATH}?token=abc`);
+
+    activate(" short");
+
+    await waitFor(() =>
+      expect(
+        screen.getByLabelText(/^Neues Passwort/)
+      ).toHaveAccessibleDescription(EDGE_SPACES)
+    );
+  });
+
+  it("shows password_edge_spaces of the API at the field", async () => {
+    vi.mocked(MFApi.confirmRegistration).mockRejectedValueOnce(
+      apiError(400, {
+        errorcode: "invalid_parameters",
+        fields: { password: "password_edge_spaces" },
+      })
+    );
+    renderRoutes(ROUTES, `${PATH}?token=abc`);
+
+    activate("spaces inside are fine");
+
+    await waitFor(() =>
+      expect(
+        screen.getByLabelText(/^Neues Passwort/)
+      ).toHaveAccessibleDescription(EDGE_SPACES)
+    );
+    expect(MFApi.confirmRegistration).toHaveBeenCalledWith({
+      token: "abc",
+      password: "spaces inside are fine",
+    });
   });
 
   it("shows and hides the password", () => {

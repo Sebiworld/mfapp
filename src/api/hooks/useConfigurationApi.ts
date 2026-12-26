@@ -6,6 +6,7 @@ import { configurationStoreActions } from "@src/store/configuration/configuratio
 import { initializationStoreActions } from "@src/store/initialization/initialization.actions";
 import { isValidObject } from "@utils/functions/isValidObject";
 import { useCallback } from "react";
+import { logRequestError } from "@utils/functions/logRequestError";
 
 interface UseConfigurationApiOutput {
   loadConfigurationParams: (params: {
@@ -53,7 +54,7 @@ export const useConfigurationApi = (): UseConfigurationApiOutput => {
 
         return configurationParamsObject ?? true;
       } catch (error) {
-        console.error("Error in data fetch:", error);
+        logRequestError("Error in data fetch:", error);
         return error as Error;
       }
     },
@@ -91,7 +92,7 @@ export const useConfigurationApi = (): UseConfigurationApiOutput => {
 
         return menuesObject ?? true;
       } catch (error) {
-        console.error("Error in data fetch:", error);
+        logRequestError("Error in data fetch:", error);
         return error as Error;
       }
     },

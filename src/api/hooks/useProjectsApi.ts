@@ -6,6 +6,7 @@ import { useGlobalStore } from "@src/store/global.store";
 import { initializationStoreActions } from "@src/store/initialization/initialization.actions";
 import { projectsStoreActions } from "@src/store/projects/projects.actions";
 import { useCallback } from "react";
+import { logRequestError } from "@utils/functions/logRequestError";
 
 interface UseProjectsApiOutput {
   loadProjects: () => Promise<GetProjectsResponse | true | Error>;
@@ -49,7 +50,7 @@ export const useProjectsApi = (): UseProjectsApiOutput => {
 
       return projectsResponse ?? true;
     } catch (error) {
-      console.error("Error in data fetch:", error);
+      logRequestError("Error in data fetch:", error);
       return error as Error;
     }
   }, []);
@@ -85,7 +86,7 @@ export const useProjectsApi = (): UseProjectsApiOutput => {
 
         return projectDetailsResponse ?? true;
       } catch (error) {
-        console.error("Error in data fetch:", error);
+        logRequestError("Error in data fetch:", error);
         return error as Error;
       }
     },

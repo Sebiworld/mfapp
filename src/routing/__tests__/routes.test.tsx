@@ -11,11 +11,32 @@ vi.mock("@pages/page/Page", () => ({
 vi.mock("@pages/performancePage/PerformancePage", () => ({
   PerformancePage: () => <div data-testid="route">performance</div>,
 }));
-vi.mock("@pages/settingsPage/SettingsPage", () => ({
-  SettingsPage: () => null,
+vi.mock("@pages/account/accountPage/AccountPage", () => ({
+  AccountPage: () => <div data-testid="route">account</div>,
+}));
+vi.mock("@pages/account/emailConfirmPage/EmailConfirmPage", () => ({
+  EmailConfirmPage: () => <div data-testid="route">email</div>,
 }));
 vi.mock("@pages/games/secretCodePage/SecretCodePage", () => ({
   SecretCodePage: () => null,
+}));
+vi.mock("@pages/account/loginPage/LoginPage", () => ({
+  LoginPage: () => <div data-testid="route">login</div>,
+}));
+vi.mock("@pages/account/registrationPage/RegistrationPage", () => ({
+  RegistrationPage: () => <div data-testid="route">registration</div>,
+}));
+vi.mock(
+  "@pages/account/registrationConfirmPage/RegistrationConfirmPage",
+  () => ({
+    RegistrationConfirmPage: () => <div data-testid="route">confirm</div>,
+  })
+);
+vi.mock("@pages/account/passwordForgotPage/PasswordForgotPage", () => ({
+  PasswordForgotPage: () => <div data-testid="route">forgot</div>,
+}));
+vi.mock("@pages/account/passwordResetPage/PasswordResetPage", () => ({
+  PasswordResetPage: () => <div data-testid="route">reset</div>,
 }));
 
 /**
@@ -40,6 +61,22 @@ describe("routes", () => {
     "/Projekte/annie/Vorstellungen/1",
   ])("opens the performance page at %s", async (path) => {
     expect(await routeOf(path)).toBe("performance");
+  });
+
+  it.each([
+    ["/anmelden", "login"],
+    ["/registrieren", "registration"],
+    ["/registrieren/bestaetigen?token=abc", "confirm"],
+    ["/passwort-vergessen", "forgot"],
+    ["/passwort-zuruecksetzen?token=abc", "reset"],
+    ["/konto", "account"],
+    ["/konto/email-bestaetigen?token=abc", "email"],
+  ])("opens the account page at %s", async (path, name) => {
+    expect(await routeOf(path)).toBe(name);
+  });
+
+  it("sends the former settings address to the account page", async () => {
+    expect(await routeOf("/settings")).toBe("account");
   });
 
   it.each([

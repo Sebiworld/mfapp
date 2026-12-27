@@ -37,13 +37,6 @@ const setStoredLoginUnreachable = (value: boolean): void => {
   });
 };
 
-const setDidReceiveWelcomeMessage = (value: boolean) => {
-  useGlobalStore.setState((state) => {
-    state.didReceiveWelcomeMessage = value;
-    return state;
-  });
-};
-
 const setAreCookiesAllowed = (value: boolean | null) => {
   useGlobalStore.setState((state) => {
     state.areCookiesAllowed = value;
@@ -78,7 +71,6 @@ export const initializationStoreActions = {
   registerUninitializedPart,
   setPartInitialized,
   setStoredLoginUnreachable,
-  setDidReceiveWelcomeMessage,
   setAreCookiesAllowed,
   resetApp,
 };

@@ -13,7 +13,11 @@ import { useTranslation } from "react-i18next";
 import { Box, Typography } from "@mui/material";
 import { RemoveScroll } from "react-remove-scroll";
 import { useSplashMessage } from "./useSplashMessage";
-import { getBootSplashElapsedMs, removeBootSplash } from "./bootSplash";
+import {
+  getBootSplashElapsedMs,
+  getSplashGreetingName,
+  removeBootSplash,
+} from "./bootSplash";
 
 /** Time from the start of the exit until the splash is removed: a short fade of the whole splash plus a small reserve. */
 export const SPLASH_EXIT_MS = 170;
@@ -33,7 +37,7 @@ interface SplashRootStyle extends CSSProperties {
  * Full-screen splash over the already rendered page: logo entrance, a shimmer on the logo bar while loading and a
  * short fade-out when the app is ready. The page below is usable from the start of the exit. It takes over the
  * static splash from `index.html`: entrance and shimmer continue where that one is, and the static one is removed
- * before the next paint.
+ * before the next paint. After a sign-in the first loading message greets the account instead.
  * @param visible `true` shows the splash; switching to `false` starts the exit right away.
  * @param variant `loading` rotates the loading messages and shows the shimmer; `maintenance` stays still.
  * @param message Content instead of the loading messages.
@@ -49,6 +53,8 @@ export const SplashScreen = ({
   const { t } = useTranslation();
   const [isRendered, setIsRendered] = useState(Boolean(visible));
   const [hasRotated, setHasRotated] = useState(false);
+  const [greetingName] = useState(getSplashGreetingName);
+  const [isGreetingOver, setIsGreetingOver] = useState(false);
   const isVisibleAtMount = useRef(Boolean(visible));
   const onExitedRef = useRef(onExited);
   // Time the static splash has already played; every entrance delay subtracts it so the entrance does not restart.
@@ -70,6 +76,43 @@ export const SplashScreen = ({
   if (previous !== null && !hasRotated) {
     setHasRotated(true);
   }
+
+  // Over once it has faded out, so the first message is the usual one when the rotation comes round again.
+  if (current !== 1 && previous === null && !isGreetingOver) {
+    setIsGreetingOver(true);
+  }
+
+  const greeting = isGreetingOver ? null : greetingName;
+
+  /**
+   * Text of a loading message; the greeting takes the place of the first one.
+   * @param number Number of the message (1-based).
+   * @returns The text, with the greeted name in bold.
+   */
+  const renderMessage = (number: number): ReactNode => {
+    if (number !== 1 || !greeting) {
+      return t(`splash.${number}`);
+    }
+
+    // The name goes in as its own element, never through the translation's markup.
+    const [before, after] = t("splash.greeting", { name: "\n" }).split("\n");
+
+    return (
+      <>
+        {before}
+        <b>{greeting}</b>
+        {after}
+      </>
+    );
+  };
+
+  /**
+   * Extra class of a loading message.
+   * @param number Number of the message (1-based).
+   * @returns Class of the greeting, with a leading space, or an empty string.
+   */
+  const greetingClass = (number: number): string =>
+    number === 1 && greeting ? " is-greeting" : "";
 
   useEffect(() => {
     onExitedRef.current = onExited;
@@ -133,19 +176,19 @@ export const SplashScreen = ({
                 {previous !== null && (
                   <Typography
                     key={previous}
-                    className="splash-message is-leaving"
+                    className={`splash-message is-leaving${greetingClass(previous)}`}
                     data-testid="splash-message"
                     aria-hidden="true"
                   >
-                    {t(`splash.${previous}`)}
+                    {renderMessage(previous)}
                   </Typography>
                 )}
                 <Typography
                   key={current}
-                  className={`splash-message${hasRotated ? " is-entering" : ""}`}
+                  className={`splash-message${hasRotated ? " is-entering" : ""}${greetingClass(current)}`}
                   data-testid="splash-message"
                 >
-                  {t(`splash.${current}`)}
+                  {renderMessage(current)}
                 </Typography>
               </Box>
             )}

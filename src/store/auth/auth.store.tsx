@@ -3,8 +3,6 @@ import { GlobalStore } from "../global.store";
 import { UserDto } from "@models/user-dto.model";
 
 export interface AuthSlice {
-  nickname?: string;
-
   refreshToken?: string;
   accessToken?: string;
 
@@ -17,8 +15,6 @@ export const createAuthSlice: StateCreator<
   [],
   AuthSlice
 > = () => ({
-  nickname: undefined,
-
   refreshToken: undefined,
   accessToken: undefined,
 

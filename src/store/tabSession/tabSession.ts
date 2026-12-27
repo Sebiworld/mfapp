@@ -1,5 +1,12 @@
 import { StateStorage } from "zustand/middleware";
 import { reloadApp } from "@utils/functions/reloadApp";
+import {
+  removeForeignSharedTokens,
+  removeSharedTokens,
+  resetSharedTokensTracking,
+  SHARED_TOKENS_KEY,
+  takeOverChangedSharedTokens,
+} from "./sharedTokens";
 
 /**
  * localStorage key of the account session all tabs of the browser share. It gets a new value whenever a tab logs
@@ -27,6 +34,8 @@ const readSharedSession = (): string | null => {
 
 /** Session this tab was loaded with or started itself. */
 let ownSession = readSharedSession();
+
+removeForeignSharedTokens(ownSession);
 /** Set once another tab has changed the account; the tab is reloading then. */
 let isOutdated = false;
 /** Ends the session in memory when the storage gets blocked during the visit (see `onTabSessionStorageBlocked`). */
@@ -103,6 +112,9 @@ export const onTabSessionStorageBlocked = (
 export const startNewTabSession = (): void => {
   const nextSession = createSessionId();
 
+  // The tokens of the ending session must not stay behind in a second place.
+  removeSharedTokens();
+
   try {
     localStorage.setItem(TAB_SESSION_KEY, nextSession);
     ownSession = nextSession;
@@ -120,13 +132,26 @@ export const startNewTabSession = (): void => {
   }
 };
 
-/** Storage for `persist`: writes only while this tab belongs to the current account session. */
+/**
+ * Storage for `persist`: writes only while this tab belongs to the current account session, and never writes older
+ * tokens over the ones another tab has renewed meanwhile.
+ */
 export const tabSessionStorage: StateStorage = {
   getItem: (name) => localStorage.getItem(name),
   setItem: (name, value) => {
-    if (isTabSessionStorageUsable() && isTabSessionCurrent()) {
-      localStorage.setItem(name, value);
+    if (!isTabSessionStorageUsable() || !isTabSessionCurrent()) {
+      return;
     }
+
+    // Taking the newer tokens over writes the whole state again with them; this older value must not follow it.
+    if (
+      name === PERSISTED_STORE_KEY &&
+      takeOverChangedSharedTokens(ownSession)
+    ) {
+      return;
+    }
+
+    localStorage.setItem(name, value);
   },
   removeItem: (name) => {
     if (isTabSessionStorageUsable() && isTabSessionCurrent()) {
@@ -149,9 +174,10 @@ export const getTabSessionStorage = (): StateStorage => {
 };
 
 /**
- * Reloads this tab as soon as another tab changes the account, also while this tab is idle. The browser reports
- * changes of the localStorage only to the other tabs, so the tab that changed the account is not affected. A tab
- * restored from the back-forward cache missed those reports and checks the session when it is shown again.
+ * Reloads this tab as soon as another tab changes the account, also while this tab is idle, and takes over the tokens
+ * another tab has renewed. The browser reports changes of the localStorage only to the other tabs, so the tab that
+ * changed the account is not affected. A tab restored from the back-forward cache missed those reports and checks the
+ * session when it is shown again.
  * @returns Function that removes the listeners again.
  */
 export const installTabSessionSync = (): (() => void) => {
@@ -162,6 +188,14 @@ export const installTabSessionSync = (): (() => void) => {
 
   const onStorage = (event: StorageEvent): void => {
     if (event.storageArea && event.storageArea !== localStorage) {
+      return;
+    }
+
+    if (event.key === SHARED_TOKENS_KEY) {
+      if (isTabSessionCurrent()) {
+        takeOverChangedSharedTokens(ownSession);
+      }
+
       return;
     }
 
@@ -193,4 +227,5 @@ export const resetTabSession = (): void => {
   ownSession = readSharedSession();
   isOutdated = false;
   storageBlockedHandler = null;
+  resetSharedTokensTracking();
 };

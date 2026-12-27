@@ -6,6 +6,7 @@ import { initializationStoreActions } from "@src/store/initialization/initializa
 import { projectRolesStoreActions } from "@src/store/projectRoles/projectRoles.actions";
 import { isValidObject } from "@utils/functions/isValidObject";
 import { useCallback } from "react";
+import { logRequestError } from "@utils/functions/logRequestError";
 
 interface UseProjectRolesApiOutput {
   loadProjectRoles: (
@@ -45,7 +46,7 @@ export const useProjectRolesApi = (): UseProjectRolesApiOutput => {
 
         return responseData ?? true;
       } catch (error) {
-        console.error("Error in data fetch:", error);
+        logRequestError("Error in data fetch:", error);
         return error as Error;
       }
     },

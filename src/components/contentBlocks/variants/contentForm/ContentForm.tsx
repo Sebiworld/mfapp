@@ -27,6 +27,7 @@ import { selectPage } from "@src/store/pages/pages.selectors";
 import { useLocation } from "react-router";
 import { selectProjects } from "@src/store/projects/projects.selectors";
 import { useAppContext } from "@src/context/appContext/useAppContext";
+import { logRequestError } from "@utils/functions/logRequestError";
 
 export interface FormMessage {
   id: string;
@@ -336,7 +337,7 @@ export const ContentForm: React.FC<ContentTextProps> = ({ block }) => {
 
         setFormValidationResponse(response.data);
       } catch (error) {
-        console.error("Api Request error", error);
+        logRequestError("Api Request error", error);
 
         const matomo = matomoInstance;
         if (matomo) {

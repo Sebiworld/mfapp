@@ -546,7 +546,7 @@ describe("Layout: session changes", () => {
       const before = requests.length;
 
       const { result } = renderHook(() => useAuthApi());
-      let loggedIn = false;
+      let loggedIn = "";
       await act(async () => {
         loggedIn = await result.current.login("b@example.org", "secret");
       });
@@ -555,7 +555,7 @@ describe("Layout: session changes", () => {
         await new Promise((resolve) => setTimeout(resolve, 50));
       });
 
-      expect(loggedIn).toBe(true);
+      expect(loggedIn).toBe("ok");
       expect(resetApp).toHaveBeenCalledTimes(1);
       expect(reload).toHaveBeenCalledTimes(1);
       expect(mounts.header).toBe(2);

@@ -10,6 +10,7 @@ import { useCallback } from "react";
 import { useGlobalStore } from "@src/store/global.store";
 import { pageUnlocksStoreActions } from "@src/store/pageUnlocks/pageUnlocks.actions";
 import { selectPageUnlockKey } from "@src/store/pageUnlocks/pageUnlocks.selectors";
+import { logRequestError } from "@utils/functions/logRequestError";
 
 interface UsePagesApiOutput {
   loadPage: (path: string) => Promise<PageDtoVariant | true | Error>;
@@ -112,7 +113,7 @@ export const usePagesApi = (): UsePagesApiOutput => {
 
         return page ?? true;
       } catch (error) {
-        console.error("Error in data fetch:", error);
+        logRequestError("Error in data fetch:", error);
         return error as Error;
       }
     },
@@ -165,7 +166,7 @@ export const usePagesApi = (): UsePagesApiOutput => {
 
         return response.data ?? true;
       } catch (error) {
-        console.error("Error in data fetch:", error);
+        logRequestError("Error in data fetch:", error);
         return error as Error;
       }
     },

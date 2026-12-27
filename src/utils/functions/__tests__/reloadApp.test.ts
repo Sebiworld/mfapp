@@ -31,6 +31,15 @@ describe("reloadApp", () => {
     expect(takePendingToast()).toBeNull();
   });
 
+  it("keeps a warning as a warning", () => {
+    reloadApp({ type: "warning", message: "Bitte neu anmelden." });
+
+    expect(takePendingToast()).toEqual({
+      type: "warning",
+      message: "Bitte neu anmelden.",
+    });
+  });
+
   it("reloads without a notice", () => {
     reloadApp();
 

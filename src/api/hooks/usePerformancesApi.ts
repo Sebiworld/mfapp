@@ -2,6 +2,7 @@ import { MFApi } from "@api/axios/mfApi";
 import { PerformanceDetailDto } from "@models/utility-types/performance-detail-dto.model";
 import { NextPerformancesDto } from "@models/utility-types/next-performances-dto.model";
 import { useCallback } from "react";
+import { logRequestError } from "@utils/functions/logRequestError";
 
 interface UsePerformancesApiOutput {
   loadPerformance: (id: number) => Promise<PerformanceDetailDto | Error>;
@@ -32,7 +33,7 @@ export const usePerformancesApi = (): UsePerformancesApiOutput => {
 
         return performance;
       } catch (error) {
-        console.error("Error in data fetch:", error);
+        logRequestError("Error in data fetch:", error);
         return error as Error;
       }
     },
@@ -62,7 +63,7 @@ export const usePerformancesApi = (): UsePerformancesApiOutput => {
 
         return data;
       } catch (error) {
-        console.error("Error in data fetch:", error);
+        logRequestError("Error in data fetch:", error);
         return error as Error;
       }
     },

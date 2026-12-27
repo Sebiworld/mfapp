@@ -13,7 +13,6 @@ import { GlobalStylesElement } from "@styles/global/GlobalStylesElement";
 import "react-toastify/dist/ReactToastify.css";
 import { useGlobalStore } from "./store/global.store";
 import { selectIsInitialized } from "./store/initialization/initialization.selectors";
-import { useHandleRegistrationConfirm } from "@utils/hooks/useHandleRegistrationConfirm";
 import { useReloadOnNewVersion } from "@utils/hooks/useReloadOnNewVersion";
 import { useStorageBlockedReset } from "@api/hooks/useStorageBlockedReset";
 import { mfTheme } from "@styles/theme/mfTheme";
@@ -27,7 +26,6 @@ import { AppContextPage } from "./context/appContext/AppContextPage";
 
 export const App = () => {
   const isInitialized = useGlobalStore(selectIsInitialized);
-  useHandleRegistrationConfirm();
   useReloadOnNewVersion();
   useStorageBlockedReset();
   useTrackNavigation();

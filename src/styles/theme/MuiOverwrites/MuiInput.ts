@@ -15,6 +15,18 @@ export const MuiInputOverwrites: Components<Theme> = {
     },
   },
 
+  // The label of an empty field is centred for MUI's padding; single line inputs are lower here.
+  MuiTextField: {
+    styleOverrides: {
+      root: {
+        "&:has(> .MuiInputBase-root:not(.MuiInputBase-multiline, .MuiInputBase-sizeSmall) > input) > .MuiInputLabel-outlined:not(.MuiInputLabel-shrink)":
+          {
+            transform: "translate(14px, 12px) scale(1)",
+          },
+      },
+    },
+  },
+
   MuiOutlinedInput: {
     styleOverrides: {
       root: {

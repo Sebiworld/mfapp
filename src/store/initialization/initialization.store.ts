@@ -13,7 +13,6 @@ export interface InitializationSlice {
    * and stored until a later check succeeds. Not persisted.
    */
   storedLoginUnreachable: boolean;
-  didReceiveWelcomeMessage?: boolean;
   areCookiesAllowed: boolean | null;
 }
 
@@ -29,11 +28,10 @@ export const createInitializationSlice: StateCreator<
     pages: false,
     projects: false,
     projectRoles: false,
-    app: false
+    app: false,
   },
   sessionVersion: 0,
   storedLoginUnreachable: false,
 
-  didReceiveWelcomeMessage: false,
   areCookiesAllowed: null,
 });

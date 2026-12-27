@@ -5,7 +5,7 @@ const PENDING_TOAST_KEY = "mfPendingToast";
 
 /** Notice to show after a reload. */
 export interface PendingToast {
-  type: "success" | "error";
+  type: "success" | "warning" | "error";
   message: string;
 }
 
@@ -43,7 +43,9 @@ export const takePendingToast = (): PendingToast | null => {
   const value = parseJson(raw) as Partial<PendingToast> | undefined;
 
   if (
-    (value?.type === "success" || value?.type === "error") &&
+    (value?.type === "success" ||
+      value?.type === "warning" ||
+      value?.type === "error") &&
     typeof value.message === "string"
   ) {
     return { type: value.type, message: value.message };

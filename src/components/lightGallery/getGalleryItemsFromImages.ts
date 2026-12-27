@@ -1,9 +1,34 @@
 import { getImageFileUrl } from "@components/lazyPicture/getImageFileUrl";
 import { getImageVariantUrls } from "@components/lazyPicture/getImageVariantUrls";
 import { ImageDto } from "@models/image-dto.model";
+import { convertHtmlEntities } from "@utils/functions/convertHtmlEntities";
+import { escapeHtml } from "@utils/functions/escapeHtml";
 import { isValidArray } from "@utils/functions/isValidArray";
 import { getMimetypeForExtension } from "@utils/functions/mimetype/getMimetypeForExtension";
 import { GalleryItem } from "lightgallery/lg-utils";
+
+/**
+ * Prepares a text lightGallery puts between double quotes into its markup, and also sets as a plain `alt`. Only the
+ * double quote could end the attribute; a typographic one reads the same in both places, unlike an entity.
+ * @param value Text of the backend, possibly with HTML entities.
+ * @returns The text.
+ */
+const toAttributeText = (value: string): string =>
+  convertHtmlEntities(value).replaceAll('"', "\u201d");
+
+/**
+ * Prepares a caption lightGallery sets as HTML: it shows as written, only line break tags stay.
+ * @param value Caption of the backend, possibly with HTML entities.
+ * @returns The HTML.
+ */
+const toCaptionHtml = (value: string): string =>
+  value
+    .split(/<br\s*\/?>/i)
+    .map((line) => escapeHtml(convertHtmlEntities(line)))
+    .join("<br>")
+    // lightGallery reads a caption starting with "." or "#" as a selector of another element.
+    .replace(/^\./, "&#46;")
+    .replace(/^#/, "&#35;");
 
 /**
  * Builds the lightbox items (file, thumbnail and responsive sources) of images.
@@ -31,12 +56,13 @@ export const getGalleryItemsFromImages = (
     }
 
     if (image.description) {
-      output.title = image.description;
-      output.alt = image.description;
+      const description = toAttributeText(image.description);
+      output.title = description;
+      output.alt = description;
     }
 
     if (image.caption) {
-      output.subHtml = image.caption;
+      output.subHtml = toCaptionHtml(image.caption);
     }
 
     const fileUrl = getImageFileUrl(image, {}, unlockKey);

@@ -10,6 +10,7 @@ import {
   usePageUnlockKey,
   withUnlockKey,
 } from "@src/context/pageUnlock/PageUnlockContext";
+import { logRequestError } from "@utils/functions/logRequestError";
 
 export const ContentFilesDownloadButton: React.FC<ContentFilesItemProps> = ({
   file,
@@ -45,7 +46,7 @@ export const ContentFilesDownloadButton: React.FC<ContentFilesItemProps> = ({
       const data = res.data as Blob;
       setFileData(data);
     } catch (error) {
-      console.error("Error downloading file:", error);
+      logRequestError("Error downloading file:", error);
     }
   }, [file.basename, file.page_id, unlockKey]);
 

@@ -6,16 +6,14 @@ import { useAuthApi } from "./useAuthApi";
 import { usePerformancesApi } from "./usePerformancesApi";
 import { useCallback, useEffect } from "react";
 import { useGlobalStore } from "@src/store/global.store";
-import {
-  selectAccessToken,
-  selectRefreshToken,
-} from "@src/store/auth/auth.selectors";
+import { selectAccessToken } from "@src/store/auth/auth.selectors";
 import { axiosInstance } from "@api/axios/axios";
 import { AxiosError, InternalAxiosRequestConfig } from "axios";
 import { ErrorResponseDto } from "@models/error-response-dto.model";
 import { initializationStoreActions } from "@src/store/initialization/initialization.actions";
 import { prefetchNextPerformances } from "@api/prefetch/nextPerformancesPrefetch";
 import { waitForPrefetch } from "./usePrefetchProjectData";
+import { isUnreachableError } from "@api/session/tokenRenewal";
 
 interface UseInitializationOutput {
   initialize: () => Promise<void>;
@@ -27,11 +25,11 @@ const HOME_PATH = "/";
 interface PendingRenewal {
   /** Authorization header that was rejected and started this renewal. */
   fromAuthorization: string | undefined;
-  promise: Promise<string | false>;
+  promise: Promise<string | Error>;
 }
 
-// Shared by all requests that fail with an expired access token at the same time: the refresh token may only be
-// used once per renewal, so a second, parallel renewal would fail and end the session.
+// Shared by all requests of this tab that fail with an expired access token at the same time; the tabs among each
+// other take turns in `renewSharedAccess`.
 let pendingRenewal: PendingRenewal | null = null;
 
 /**
@@ -41,13 +39,13 @@ let pendingRenewal: PendingRenewal | null = null;
  * for itself and never end.
  * @param fromAuthorization Authorization header the failed request was sent with.
  * @param renew Function that renews the access token.
- * @returns The new access token, `false` when the renewal failed, or `null` when the request must not join the
+ * @returns The new access token, the reason when the renewal failed, or `null` when the request must not join the
  * running renewal.
  */
 const renewAccessOnce = (
   fromAuthorization: string | undefined,
-  renew: () => Promise<string | false>
-): Promise<string | false> | null => {
+  renew: () => Promise<string | Error>
+): Promise<string | Error> | null => {
   if (pendingRenewal) {
     return pendingRenewal.fromAuthorization === fromAuthorization
       ? pendingRenewal.promise
@@ -186,18 +184,19 @@ export const useInitialization = (): UseInitializationOutput => {
             return Promise.reject(error);
           }
 
-          // A failed renewal resets the session itself (`renewAccess` -> `reset`), once for all waiting requests.
-          const accessToken = await renewAccessOnce(sentAuthorization, () =>
-            renewAccess(selectRefreshToken(useGlobalStore.getState()))
-          );
+          // A rejected renewal ends the session itself (`renewAccess`), once for all waiting requests.
+          const renewal = await renewAccessOnce(sentAuthorization, renewAccess);
 
-          if (accessToken) {
-            originalRequest.headers.set(
-              "Authorization",
-              `Bearer ${accessToken}`
-            );
+          if (typeof renewal === "string") {
+            originalRequest.headers.set("Authorization", `Bearer ${renewal}`);
 
             return axiosInstance(originalRequest);
+          }
+
+          // Without an answer the login stays; the caller learns that the backend was not reached, not that the
+          // request was refused (see `AuthGate`).
+          if (renewal && isUnreachableError(renewal)) {
+            return Promise.reject(renewal);
           }
         }
 
